@@ -10,7 +10,7 @@ import * as THREE from 'three'
  * instrumento óptico. Lo genera blender/lente_redvision.py; este archivo solo
  * lo anima. Contrato del GLB (verificado leyendo el archivo exportado):
  *
- *   REDVISION_LENTE -> MARCO, FRAGMENTO_1..3, OJO
+ *   REDVISION_LENTE -> MARCO, OJO   (MARCO = el rombo del logo, cerrado)
  *   OJO             -> BARRIL, LEMA, MONTURA, FONDO, LENTE, BRILLO, HOJA_01..08
  *
  *   Mirada       OJO gira (x/y); el marco queda quieto, solo «mira» el ojo.
@@ -25,8 +25,7 @@ import * as THREE from 'three'
  *   reposo                el ojo recorre la escena solo y el diafragma respira
  *   «Ver productos»       el diafragma se abre del todo (atención)
  *   toque o clic          «captura»: cierra de golpe, abre y destella el rojo
- *   scroll                al dejar el inicio, el ojo baja la mirada y los
- *                         fragmentos se alejan («sin límites»)
+ *   scroll                al dejar el inicio, el ojo baja la mirada
  *   cada 7 s              un reflejo recorre el aluminio
  * ====================================================================== */
 export const MODEL_URL = '/redvision-lente.glb'
@@ -168,12 +167,11 @@ function Estudio() {
 }
 
 /* =========================================================================
- * ENCUADRE: la pieza mide 2,35 x 2 m (con los fragmentos). Se toma la
+ * ENCUADRE: la pieza mide 2 x 2 m (el rombo). Se toma la
  * distancia mínima que la deja entrar entera por alto y por ancho.
  * ====================================================================== */
-const ANCHO_PIEZA = 2.75 // con aire y con el ojo girado
+const ANCHO_PIEZA = 2.4 // con aire y con el ojo girado
 const ALTO_PIEZA = 2.35
-const DESPLAZAMIENTO_X = -0.16 // los fragmentos cargan el peso a la derecha
 
 function distanciaCamara(aspect, fovGrados) {
   const vFov = THREE.MathUtils.degToRad(fovGrados)
@@ -205,7 +203,6 @@ function ModeloLente({ controles, activo, atento, salida, captura, reflejoRef, o
   const partes = useMemo(() => {
     const buscar = (n) => scene.getObjectByName(n) || null
     const hojas = Array.from({ length: 8 }, (_, i) => buscar(`HOJA_0${i + 1}`)).filter(Boolean)
-    const fragmentos = [1, 2, 3].map((i) => buscar(`FRAGMENTO_${i}`)).filter(Boolean)
     const fondo = buscar('FONDO')
     const brillo = buscar('BRILLO')
     scene.traverse((n) => {
@@ -220,8 +217,6 @@ function ModeloLente({ controles, activo, atento, salida, captura, reflejoRef, o
     return {
       ojo: buscar('OJO'),
       hojas,
-      fragmentos,
-      baseFragmentos: fragmentos.map((f) => f.position.clone()),
       fondo,
       brillo,
       fondoBase: fondo?.material?.emissiveIntensity ?? 1,
@@ -260,7 +255,7 @@ function ModeloLente({ controles, activo, atento, salida, captura, reflejoRef, o
   }, [partes, scene, escena3d])
 
   useFrame((state, delta) => {
-    const { ojo, hojas, fragmentos, baseFragmentos, fondo, brillo } = partes
+    const { ojo, hojas, fondo, brillo } = partes
     if (!ojo) return
     const dt = Math.min(delta, 0.1)
     const t = state.clock.elapsedTime
@@ -306,13 +301,6 @@ function ModeloLente({ controles, activo, atento, salida, captura, reflejoRef, o
     if (fondo?.material) fondo.material.emissiveIntensity = partes.fondoBase * (1 + 2.2 * destello)
     if (brillo?.material) brillo.material.emissiveIntensity = partes.brilloBase * (1 + 0.8 * destello)
 
-    /* ---- fragmentos: flotan apenas y se alejan al salir del inicio ---- */
-    fragmentos.forEach((f, i) => {
-      const base = baseFragmentos[i]
-      const flota = activo ? Math.sin(t * 0.8 + i * 1.3) * 0.012 * (i + 1) : 0
-      f.position.set(base.x + e.salida * 0.35 * (i + 1) + flota, base.y + flota * 0.6, base.z)
-    })
-
     /* ---- reflejo que recorre el aluminio ---- */
     const luz = reflejoRef.current
     if (luz) {
@@ -336,7 +324,7 @@ function ModeloLente({ controles, activo, atento, salida, captura, reflejoRef, o
     }
   })
 
-  return <primitive object={scene} position={[DESPLAZAMIENTO_X, 0, 0]} />
+  return <primitive object={scene} />
 }
 
 useGLTF.preload(MODEL_URL, DRACO_PATH)
@@ -349,7 +337,7 @@ function LenteProxy({ onListo }) {
     onListo?.()
   }, [invalidate, onListo])
   return (
-    <group position={[DESPLAZAMIENTO_X, 0, 0]}>
+    <group>
       <mesh rotation={[0, 0, Math.PI / 4]}>
         <torusGeometry args={[0.86, 0.05, 8, 4]} />
         <meshStandardMaterial color="#9a9a9e" metalness={1} roughness={0.35} />

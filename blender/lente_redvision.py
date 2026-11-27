@@ -4,8 +4,7 @@ lente_redvision.py — genera en Blender «El Lente», la pieza 3D del inicio de
 El isotipo de REDVISION (rombo gris, anillo negro, lente rojo con brillo blanco) convertido en
 un instrumento óptico:
 
-  MARCO        rombo de aluminio con la esquina derecha abierta ("sin límites")
-  FRAGMENTO_n  tres piezas que siguen la esquina abierta hacia afuera
+  MARCO        el rombo del logo, cerrado: aluminio mecanizado con un canal y la línea roja
   BARRIL       cuerpo de la lente, negro, moleteado, con el lema grabado en el frente
   LENTE        vidrio rojo
   HOJA_01..08  diafragma de 8 hojas; cada hoja tiene su origen en el pivote (gira en Y local)
@@ -16,7 +15,7 @@ Se corre entero (borra la escena y la vuelve a armar), así cualquiera la regene
 o desde la consola de Python de Blender con exec(open(ruta).read()).
 
 Contrato con la web (public/redvision-lente.glb, ~80 KB con Draco):
-  REDVISION_LENTE -> MARCO, FRAGMENTO_1..3, OJO
+  REDVISION_LENTE -> MARCO, OJO
   OJO             -> BARRIL, LEMA, MONTURA, FONDO, LENTE, BRILLO, HOJA_01..08
   Mirada:     girar OJO (rotation.x / rotation.y en three.js); el marco queda quieto.
   Diafragma:  cada HOJA_n gira en su eje Z de glTF: rotation.z = -radians(angulo), con
@@ -199,50 +198,40 @@ def mat_brillo():
 
 
 # ----------------------------------------------------------------- marco
-def contorno_rombo(a, r, abertura=34, pasos=10):
-    """Línea media del rombo (cuadrado de semilado a, esquinas de radio r, girado 45°),
-    abierta solo en la punta de la esquina derecha (abertura en grados de esa curva).
-    Devuelve puntos (x, z) en orden antihorario."""
+def contorno_rombo(a, r, pasos=10):
+    """Línea media del rombo del isotipo: cuadrado de semilado a con esquinas de radio r, girado
+    45° y cerrado, como el logo oficial. Devuelve puntos (x, z) en orden antihorario."""
     rot = math.radians(45)
 
     def girar(x, y):
         return (x * math.cos(rot) - y * math.sin(rot), x * math.sin(rot) + y * math.cos(rot))
 
-    def arco(cx, cy, desde, hasta):
-        n = max(2, round(pasos * abs(hasta - desde) / 90))
-        return [(cx + r * math.cos(math.radians(desde + (hasta - desde) * i / n)),
-                 cy + r * math.sin(math.radians(desde + (hasta - desde) * i / n))) for i in range(n + 1)]
-
-    # La esquina (a, -a) del cuadrado sin girar queda a la derecha (+X) después de girar 45°;
-    # su punta está a -45°. Se recorre desde ahí en sentido antihorario y se deja abierta la punta.
-    media = abertura / 2
-    pts = arco(a - r, -a + r, -45 + media, 0)
-    for (cx, cy), inicio in [((a - r, a - r), 0), ((-a + r, a - r), 90), ((-a + r, -a + r), 180)]:
-        pts += arco(cx, cy, inicio, inicio + 90)
-    pts += arco(a - r, -a + r, 270, 315 - media)
+    pts = []
+    for (cx, cy), inicio in [((a - r, -a + r), -90), ((a - r, a - r), 0), ((-a + r, a - r), 90), ((-a + r, -a + r), 180)]:
+        for k in range(pasos + 1):
+            t = math.radians(inicio + 90 * k / pasos)
+            pts.append((cx + r * math.cos(t), cy + r * math.sin(t)))
     return [girar(x, y) for x, y in pts]
 
 
 def barrido_perfil(pts, perfil, escala=1.0):
-    """Barre un perfil cerrado por una polilínea abierta del plano del isotipo.
+    """Barre un perfil cerrado por una polilínea cerrada del plano del isotipo.
     perfil: [(u, v, material)] con u = desplazamiento hacia afuera de la curva y v = profundidad
     (negativo = frente). El material de cada cara es el del punto donde empieza su tramo."""
     bm = bmesh.new()
     anillos = []
     for i, (x, z) in enumerate(pts):
-        a = Vector(pts[max(i - 1, 0)])
-        b = Vector(pts[min(i + 1, len(pts) - 1)])
+        a = Vector(pts[i - 1])
+        b = Vector(pts[(i + 1) % len(pts)])
         t = (b - a).normalized()
         n = Vector((-t.y, t.x))  # normal hacia afuera (recorrido antihorario)
         o = Vector((x, z))
         anillos.append([bm.verts.new(a3d(*(o + n * (u * escala)), v * escala)) for u, v, _ in perfil])
     m = len(perfil)
-    for r1, r2 in zip(anillos, anillos[1:]):
+    for r1, r2 in zip(anillos, anillos[1:] + anillos[:1]):
         for k in range(m):
             f = bm.faces.new((r1[k], r2[k], r2[(k + 1) % m], r1[(k + 1) % m]))
             f.material_index = perfil[k][2]
-    for cara in (bm.faces.new(list(reversed(anillos[0]))), bm.faces.new(anillos[-1])):
-        cara.material_index = 0
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -263,38 +252,13 @@ def con_aristas(o, angulo=32):
     return o
 
 
-def punta(r, pierna, pasos=8):
-    """Esquina redondeada del rombo con su vértice hacia +X, en el origen."""
-    pts = [(0.0, r + pierna)]
-    for i in range(pasos + 1):
-        t = math.radians(-90 * i / pasos)
-        pts.append((-r + r * math.cos(t), r + r * math.sin(t)))
-    pts.append((-r - pierna, 0.0))
-    rot = math.radians(45)
-    pts = [(x * math.cos(rot) - y * math.sin(rot), x * math.sin(rot) + y * math.cos(rot)) for x, y in pts]
-    return [(x + 0.414 * r, y) for x, y in pts]  # vértice exterior en x = 0
-
-
 def crear_marco(satinado, pulido, rojo):
+    """El rombo del isotipo, entero y cerrado como el logo oficial."""
     pts = contorno_rombo(a=0.655, r=0.17)
     marco = objeto("MARCO", barrido_perfil(pts, perfil_marco()), None, suave=False)
     for mat in (satinado, pulido, rojo):
         marco.data.materials.append(mat)
-    con_aristas(marco)
-    # Fragmentos: la punta que falta del rombo escapa hacia afuera en tres puntas cada vez más chicas.
-    fragmentos = []
-    for i, (vertice, escala) in enumerate([(1.08, 0.62), (1.23, 0.45), (1.35, 0.31)], start=1):
-        pts_p = [(x + vertice, z) for x, z in punta(0.12 * escala, 0.24 * escala)]
-        f = objeto(f"FRAGMENTO_{i}", barrido_perfil(pts_p, perfil_marco(), escala=escala), None, suave=False)
-        for mat in (satinado, pulido, rojo):
-            f.data.materials.append(mat)
-        con_aristas(f)
-        # origen en el centro de la pieza (la web la mueve y la hace flotar)
-        centro = sum((v.co for v in f.data.vertices), Vector()) / len(f.data.vertices)
-        f.data.transform(Matrix.Translation(-centro))
-        f.location = centro
-        fragmentos.append(f)
-    return marco, fragmentos
+    return con_aristas(marco)
 
 
 # ----------------------------------------------------------------- barril
@@ -576,9 +540,7 @@ def construir():
     lente = mat_lente()
     raiz = vacio("REDVISION_LENTE")
     ojo = vacio("OJO", raiz)  # la web lo gira para que el lente siga el cursor
-    marco, fragmentos = crear_marco(alu, pulido, rojo)
-    for o in (marco, *fragmentos):
-        o.parent = raiz
+    crear_marco(alu, pulido, rojo).parent = raiz
     barril, anillo, molet, tornillos = crear_barril(negro, rojo, metal)
     partes = [
         barril, anillo, molet, *tornillos,

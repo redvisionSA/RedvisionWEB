@@ -10,8 +10,8 @@ import { useResenas } from '../paginas/Pagina.jsx'
 import { PreHeader } from './Navbar.jsx'
 
 /* Pastillas de dato. En pantallas medianas y grandes flotan alrededor del
-   lente, lejos de la esquina abierta del rombo (a la derecha, donde salen los
-   fragmentos); en telefono pasan a una fila debajo del lienzo. */
+   lente, sobre las esquinas libres del rombo; en telefono pasan a una fila
+   debajo del lienzo. */
 const HUD = [
   { valor: 'Multimarca', etiqueta: 'Catálogo integral', pos: 'left-0 top-[10%]', delay: '120ms' },
   { valor: 'Mayorista', etiqueta: 'Condiciones para instaladores', pos: 'right-0 top-[12%]', delay: '260ms' },
