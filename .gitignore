@@ -25,3 +25,8 @@ lista-repo.txt
 
 # Estado local de wrangler (pages dev / deploy)
 .wrangler/
+
+# Blender: el script blender/lente_redvision.py regenera la escena y el GLB
+blender/*.blend
+blender/*.blend1
+blender/renders/

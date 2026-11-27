@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useSite } from '../context/SiteContext.jsx'
 import GlassPanel from './GlassPanel.jsx'
-import RobotDahua from './RobotDahua.jsx'
+import LenteRedvision from './LenteRedvision.jsx'
 import { Link } from 'react-router-dom'
 import { enlaceConsulta } from '../tienda/whatsapp.js'
 import { useTienda } from '../tienda/TiendaContext.jsx'
@@ -9,11 +9,12 @@ import { IconoEstrella } from '../tienda/Iconos.jsx'
 import { useResenas } from '../paginas/Pagina.jsx'
 import { PreHeader } from './Navbar.jsx'
 
-/* Pastillas de dato. En pantallas medianas y grandes flotan sobre el robot;
-   en telefono pasan a una fila debajo del lienzo, donde no lo tapan. */
+/* Pastillas de dato. En pantallas medianas y grandes flotan alrededor del
+   lente, lejos de la esquina abierta del rombo (a la derecha, donde salen los
+   fragmentos); en telefono pasan a una fila debajo del lienzo. */
 const HUD = [
-  { valor: 'Multimarca', etiqueta: 'Catálogo integral', pos: 'left-0 top-[14%]', delay: '120ms' },
-  { valor: 'Mayorista', etiqueta: 'Condiciones para instaladores', pos: 'right-0 top-[44%]', delay: '260ms' },
+  { valor: 'Multimarca', etiqueta: 'Catálogo integral', pos: 'left-0 top-[10%]', delay: '120ms' },
+  { valor: 'Mayorista', etiqueta: 'Condiciones para instaladores', pos: 'right-0 top-[12%]', delay: '260ms' },
   { valor: 'Oficial', etiqueta: 'Garantía de fábrica', pos: 'left-[2%] bottom-[8%]', delay: '400ms' },
 ]
 
@@ -62,14 +63,14 @@ const IconoGiro = (p) => (
 )
 
 /* ------------------------------------------------------------------------
- * Control del robot en tactil.
+ * Control del lente en tactil.
  *
  * En escritorio el cursor recorre la ventana y no hace falta explicar nada.
  * Sin cursor el seguimiento lo lleva el giroscopio, encendido de entrada y
  * sin interruptor: el dispositivo se inclina y el objetivo se queda apuntando
  * a la persona.
  *
- * Deliberadamente no hay arrastre con el dedo. El robot ocupa casi toda la
+ * Deliberadamente no hay arrastre con el dedo. El lente ocupa casi toda la
  * altura visible de un telefono, y un lienzo que captura el gesto deja la
  * pagina aparentemente trabada para quien apoya el dedo ahi para bajar. El
  * scroll gana.
@@ -81,7 +82,7 @@ function ControlRobot({ controles, hayCursor }) {
   if (hayCursor) {
     return (
       <p className="rv-muted mt-3 text-center text-[11px] uppercase tracking-[0.2em]">
-        Mueva el cursor: el objetivo lo sigue
+        Mueva el cursor: el lente lo sigue · Toque para capturar
       </p>
     )
   }
@@ -116,12 +117,12 @@ function ControlRobot({ controles, hayCursor }) {
     return (
       <p className="rv-muted mt-4 flex items-center justify-center gap-2 text-center text-[11px] uppercase tracking-[0.16em]">
         <IconoGiro className="h-3.5 w-3.5 animate-rv-breathe text-rv-red" />
-        Incline el dispositivo: el objetivo lo sigue
+        Incline el dispositivo: el lente lo sigue
       </p>
     )
   }
 
-  /* Sensor denegado o inexistente: el robot conserva su barrido de reposo y
+  /* Sensor denegado o inexistente: el lente conserva su recorrido de reposo y
      no se menciona nada, porque no hay nada que el visitante pueda hacer. */
   return null
 }
@@ -129,9 +130,11 @@ function ControlRobot({ controles, hayCursor }) {
 export default function Hero3D({ onRobotListo }) {
   const { canHover } = useSite()
   const [controles, setControles] = useState(null)
-  const [qrEnFoco, setQrEnFoco] = useState(false)
+  /* Con el cursor o el foco sobre «Ver todos los productos» el diafragma se abre */
+  const [atento, setAtento] = useState(false)
   const recibirControles = useCallback((c) => setControles(c), [])
-  const recibirFoco = useCallback((v) => setQrEnFoco(v), [])
+  const atender = useCallback(() => setAtento(true), [])
+  const soltar = useCallback(() => setAtento(false), [])
 
   return (
     <section
@@ -164,7 +167,14 @@ export default function Hero3D({ onRobotListo }) {
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center">
-              <Link to="/productos" className="rv-btn-primary animate-rv-pulse-ring min-h-[52px] w-full px-8 text-[15px] sm:w-auto">
+              <Link
+                to="/productos"
+                onPointerEnter={atender}
+                onPointerLeave={soltar}
+                onFocus={atender}
+                onBlur={soltar}
+                className="rv-btn-primary animate-rv-pulse-ring min-h-[52px] w-full px-8 text-[15px] sm:w-auto"
+              >
                 Ver todos los productos
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-5 w-5" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
@@ -178,35 +188,17 @@ export default function Hero3D({ onRobotListo }) {
             <PruebaSocial />
           </div>
 
-          {/* ---------------- Robot 3D ---------------- */}
+          {/* ---------------- El Lente 3D ---------------- */}
           <div className="relative lg:col-span-5 lg:-ml-16 xl:col-span-6 xl:-ml-24">
             <div className="relative mx-auto aspect-square w-full max-w-[380px] sm:max-w-[520px] lg:max-w-[620px]">
-              {/* Marco optico y linea de escaneo.
-                  Se apagan mientras el QR del escudo esta en primer plano: el
-                  aro y la linea cruzan el codigo y estorban al lector. */}
-              <div
-                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ease-apple ${
-                  qrEnFoco ? 'opacity-0' : 'opacity-100'
-                }`}
-                aria-hidden="true"
-              >
-                <div className="absolute inset-[8%] z-10 rounded-full border border-rv-red/25" />
-                <div className="absolute inset-[16%] z-10 rounded-full border border-rv-red/15" />
-                <div className="absolute inset-[8%] z-10 overflow-hidden rounded-full">
-                  <div className="h-20 w-full animate-rv-scan bg-gradient-to-b from-transparent via-rv-red/30 to-transparent sm:h-28" />
-                </div>
-              </div>
-
-              {/* El canvas se monta de entrada, junto con el resto de la
-                  pagina: el GLB ya se precarga desde el import del modulo
-                  (ver RobotDahua.jsx), asi que arrancar aca en paralelo con
-                  el video de fondo es lo que evita el render disparejo. La
-                  PantallaCarga de App.jsx tapa la pagina hasta que este
-                  canvas -y el video- esten listos. */}
-              <RobotDahua
+              {/* El canvas se monta de entrada, en paralelo con el video de
+                  fondo; el GLB se precarga desde el import del modulo (ver
+                  LenteRedvision.jsx) y la PantallaCarga de App.jsx tapa la
+                  pagina hasta que los dos estan listos. */}
+              <LenteRedvision
                 className="absolute inset-0"
+                atento={atento}
                 onControles={recibirControles}
-                onFoco={recibirFoco}
                 onListo={onRobotListo}
               />
 
@@ -216,8 +208,7 @@ export default function Hero3D({ onRobotListo }) {
                   key={item.etiqueta}
                   variant="thin"
                   className={`animate-rv-rise absolute ${item.pos} z-20 hidden rounded-pill px-3.5 py-2
-                              transition-opacity duration-500 ease-apple sm:block sm:px-4 sm:py-2.5
-                              ${qrEnFoco ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+                              pointer-events-none sm:block sm:px-4 sm:py-2.5`}
                   style={{ borderRadius: 999, animationDelay: item.delay }}
                 >
                   <p className="text-onglass font-display text-sm font-bold leading-none sm:text-base">
@@ -228,7 +219,7 @@ export default function Hero3D({ onRobotListo }) {
               ))}
             </div>
 
-            {/* HUD en telefono: fila debajo del lienzo, sin tapar el robot */}
+            {/* HUD en telefono: fila debajo del lienzo, sin tapar el lente */}
             <ul className="mt-4 flex gap-2 sm:hidden">
               {HUD.map((item) => (
                 <li key={item.etiqueta} className="flex-1">
@@ -242,7 +233,7 @@ export default function Hero3D({ onRobotListo }) {
               ))}
             </ul>
 
-            {!qrEnFoco && <ControlRobot controles={controles} hayCursor={canHover} />}
+            <ControlRobot controles={controles} hayCursor={canHover} />
           </div>
         </div>
 

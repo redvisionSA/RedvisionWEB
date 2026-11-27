@@ -20,8 +20,8 @@ conservan. Ver sección "Tienda".
   en `api/` y las variables llegan por `req.env`).
 
 ## Leer primero
-`README.md` es la documentación técnica detallada (material Liquid Glass, robot 3D, contrato del GLB en
-`docs/INTEGRACION_WEB_robot_dahua.md`, copy y registro). **Está desactualizado en lo siguiente; lo que
+`README.md` es la documentación técnica detallada (material Liquid Glass, copy y registro; el robot 3D
+que describe ya no existe, ver «El Lente 3D»). **Está desactualizado en lo siguiente; lo que
 dice este archivo manda:**
 
 | README dice | Realidad hoy |
@@ -54,8 +54,17 @@ dice este archivo manda:**
   compositor de Gmail con el destinatario cargado.
 
 ## Qué NO se puede romper (interactivo)
-- **Robot 3D** (`RobotDahua.jsx`): pan/tilt desde `CTRL_Cabeza`, render bajo demanda, giroscopio
-  (`useControlesRobot`), clic en el escudo → zoom al QR. Contrato de nodos/pivotes en `docs/`.
+- **El Lente 3D** (27/11, reemplaza al robot de Dahua; `LenteRedvision.jsx`): el isotipo de REDVISION hecho
+  instrumento óptico (v2, 27/11: rombo de aluminio mecanizado con chaflanes pulidos y un canal con la
+  línea roja, abierto en la punta derecha; la punta escapa en 3 «>» cada vez más chicas = «sin límites»;
+  barril escalonado con moleteado, anillo rojo, tornillos y el lema en relieve; vidrio doble con
+  recubrimiento iridiscente; diafragma de 8 hojas; brillo blanco). `public/redvision-lente.glb`
+  (110 KB, Draco; reflejos de un estudio procedural de `Lightformer`, sin descargas) lo genera `blender/lente_redvision.py` (reproducible; contrato de nodos y ángulos del
+  diafragma en su encabezado; `blender/renders/` para presentaciones). Interacción: el `OJO` sigue cursor o
+  giroscopio (`useControlesLente`), el diafragma respira en reposo, se abre con el CTA «Ver todos los
+  productos» (`atento`), toque o clic = «captura» (cierra y destella), al hacer scroll baja la mirada y las
+  puntas se alejan, un reflejo recorre el aluminio cada 7 s. Render bajo demanda, quieto con
+  `prefers-reduced-motion`; si falla el GLB, `LenteProxy`. Nada de Dahua en la pieza: la marca es REDVISION.
 - **Liquid Glass**: tokens en `src/index.css` (`:root` / `html.dark`), primitiva `GlassPanel` con
   `data-vidrio` por `IntersectionObserver` (el `backdrop-filter` solo vive cerca del viewport: perf).
   Respeta `prefers-reduced-transparency` / `-motion`.

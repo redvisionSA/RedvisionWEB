@@ -19,7 +19,7 @@ import { useEffect, useState } from 'react'
  * estable, nunca una pagina construyendose en vivo delante del visitante:
  *
  *   - el video de fondo tiene el primer cuadro listo para reproducirse
- *   - el modelo 3D del robot esta cargado y montado
+ *   - el modelo 3D del lente esta cargado y montado
  *   - las fuentes tipograficas terminaron de aplicarse (evita el salto de
  *     layout de un fallback del sistema a Lexend/Source Sans)
  *
@@ -30,7 +30,7 @@ import { useEffect, useState } from 'react'
 
 const MENSAJES = [
   'Cargando el video institucional',
-  'Inicializando el robot 3D',
+  'Enfocando el lente',
   'Afinando el material Liquid Glass',
   'Optimizando la experiencia',
 ]

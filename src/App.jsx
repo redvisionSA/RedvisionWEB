@@ -11,7 +11,7 @@ import LecturaAgregado from './tienda/LecturaAgregado.jsx'
 import BotonWhatsapp from './tienda/BotonWhatsapp.jsx'
 import { AvisoDemo } from './tienda/piezas.jsx'
 
-/* Cada pagina es un chunk propio. El inicio arrastra el robot (three, ~1 MB):
+/* Cada pagina es un chunk propio. El inicio arrastra el lente 3D (three, ~1 MB):
    al ser diferido, quien entra directo a un producto no descarga WebGL. */
 const Inicio = lazy(() => import('./paginas/Inicio.jsx'))
 const Catalogo = lazy(() => import('./paginas/Catalogo.jsx'))
@@ -82,11 +82,11 @@ export default function App() {
   const [canHover, setCanHover] = useState(true)
 
   /* Las tres condiciones que tienen que cumplirse JUNTAS antes de destapar la
-     pagina. Video y robot arrancan a descargarse en paralelo desde el primer
-     render (ver VideoBackground.jsx y RobotDahua.jsx): lo que antes generaba
+     pagina. Video y lente arrancan a descargarse en paralelo desde el primer
+     render (ver VideoBackground.jsx y LenteRedvision.jsx): lo que antes generaba
      el render disparejo era mostrar la pagina antes de que ambos estuvieran
      listos, no la descarga en si. */
-  /* El robot solo existe en el inicio. Si la visita entra por otra pagina
+  /* El lente 3D solo existe en el inicio. Si la visita entra por otra pagina
      (un producto compartido, un buscador), la compuerta no lo espera. */
   const [entraPorInicio] = useState(() => window.location.pathname === '/')
   const [videoListo, setVideoListo] = useState(false)

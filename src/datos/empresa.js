@@ -42,13 +42,6 @@ export const EMPRESA = {
     { dias: 'Sábados', horas: '09:00 a 13:00' },
   ],
 
-  /* Destino del codigo QR del escudo del robot.
-     OJO: este valor debe coincidir con lo que codifica la textura del GLB.
-     La textura actual, decodificada del escudo fisico, apunta aca. Si se
-     cambia esta URL sin regenerar la textura en Blender, el click y el
-     escaneo llevan a lugares distintos, que es peor que no tener link. */
-  qrEscudo: 'https://app.dahuasecurity.com/download.html',
-
   redes: {
     instagram: 'https://www.instagram.com/redvision.tech/',
     facebook: 'https://www.facebook.com/CCTVRedvision',

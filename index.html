@@ -52,12 +52,12 @@
       y no lo que tarda la descarga.
       El decodificador Draco viaja en paralelo porque el GLB lo exige.
     -->
-    <!-- Solo en el inicio: es la unica pagina con robot. Quien entra directo
+    <!-- Solo en el inicio: es la unica pagina con el lente 3D. Quien entra directo
          a un producto no descarga el modelo ni el decodificador. -->
     <script>
       if (location.pathname === '/') {
         ;[
-          ['fetch', '/Dahua_Robot_Replica.glb', 'model/gltf-binary'],
+          ['fetch', '/redvision-lente.glb', 'model/gltf-binary'],
           ['fetch', '/draco/draco_decoder.wasm'],
           ['script', '/draco/draco_wasm_wrapper.js'],
         ].forEach(function (r) {
