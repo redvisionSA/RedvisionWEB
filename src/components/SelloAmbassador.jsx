@@ -36,7 +36,7 @@ const CUERPO_AMB = 40 // tamaño de «Ambassador»
    measureText y barrido de píxeles, 28/11) y expresadas en cuerpos: el objetivo
    tiene que alinear con la «o» y la «s» vecinas, no con la línea de base. */
 const O_ARRIBA = CUERPO_AMB * 0.546875 // la «o» sube 21,875 a cuerpo 40
-const O_ABAJO = CUERPO_AMB * 0.015625 // y baja 0,625 bajo la base (sobrepaso)
+const O_ABAJO = CUERPO_AMB * 0.005 // la «s» baja 0,625, pero a tamaño de nav el navegador la redondea a la base: 0,2 se ve en línea (con 0,625 la «a» se veía hundida)
 const TRAZO = CUERPO_AMB * 0.135 // peso visual de la «o»: 6,3 a los costados y 5,1 arriba y abajo -> 5,4 parejo
 const PALO = CUERPO_AMB * 0.15 // palo del mismo peso que el anillo (6 a cuerpo 40)
 const ALTO_X = CUERPO_AMB * 0.53125 // palo plano: del alto x a la base, como la «d»
