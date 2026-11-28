@@ -1317,6 +1317,11 @@ html.dark .hik-embajador:not(.hik-embajador--oro) {
   height: 100%;
   width: auto;
   overflow: visible;
+  /* Sin ajuste a la grilla de píxeles: si el navegador «acomoda» las letras y no
+     el anillo de la «a», según en qué fracción de píxel caiga la placa la «a»
+     se ve corrida respecto de la doble «s». Así letras y formas se mueven juntas. */
+  text-rendering: geometricPrecision;
+  shape-rendering: geometricPrecision;
 }
 .hik-embajador--compacto {
   height: 40px;
