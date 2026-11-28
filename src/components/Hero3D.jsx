@@ -53,7 +53,20 @@ function PruebaSocial() {
   )
 }
 
-const TICKER = ['Full-color', 'WizSense', 'TiOC', 'WizMind', 'HDCVI', 'DSS Pro', 'Airshield', 'SMD Plus', 'ANPR', 'EPoE']
+/* Tecnologias genericas de la industria, sin nombres comerciales de ningun
+   fabricante (decision del 28/11: ninguna marca se destaca en el sitio). */
+const TICKER = [
+  'Visión nocturna a color',
+  'Detección de personas y vehículos',
+  'Reconocimiento facial',
+  'Lectura de patentes',
+  'PoE',
+  'H.265+',
+  'Grabación en la nube',
+  'Control de accesos',
+  'Alarmas monitoreadas',
+  'Redes y Wi-Fi',
+]
 
 const IconoGiro = (p) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>
@@ -161,9 +174,9 @@ export default function Hero3D({ onRobotListo }) {
             </h1>
 
             <p className="rv-muted text-onglass mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
-              Videovigilancia, control de accesos, alarmas, redes y energía de las principales marcas,
-              con <strong className="font-semibold">Dahua Technology</strong> como plataforma de referencia.
-              Precios sin IVA a la vista, envío a todo el país y asesoramiento técnico antes de comprar.
+              Videovigilancia, control de accesos, alarmas, redes y energía de las principales marcas
+              del mercado, en un catálogo multimarca. Precios sin IVA a la vista, envío a todo el país y
+              asesoramiento técnico antes de comprar.
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center">
@@ -254,7 +267,7 @@ export default function Hero3D({ onRobotListo }) {
               </span>
             ))}
           </div>
-          <span className="sr-only">Tecnologías Dahua soportadas: {TICKER.join(', ')}.</span>
+          <span className="sr-only">Tecnologías disponibles en el catálogo: {TICKER.join(', ')}.</span>
         </GlassPanel>
       </div>
     </section>

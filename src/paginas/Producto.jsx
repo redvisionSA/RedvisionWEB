@@ -254,7 +254,7 @@ export default function Producto() {
               <Disponibilidad producto={producto} grande />
               <InvitacionStock producto={producto} />
             </div>
-            {producto.marca?.identidad?.oficial && <PreHeader variante="solido" compacto className="mt-4 w-max" />}
+            {producto.marca?.identidad?.embajador && <PreHeader compacto className="mt-4" />}
 
             <div className="mt-5 border-t rv-hairline pt-5">
               <Precio producto={producto} grande />

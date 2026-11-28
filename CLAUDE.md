@@ -32,7 +32,7 @@ dice este archivo manda:**
 | §4 comparador Full-color sobre SVG | `TileFullColor`: **divisor deslizante** (no lente circular; se probó y se descartó por mal mapeo) sobre la foto real `public/full-color-real.webp` (Caminito, La Boca). Capa base con filtro IR verdoso + scanlines + viñeta + grano + OSD "REC · CAM 04 · IR". Si falta la foto cae al SVG `EscenaNocturna`. Ocupa su propia fila de 12 columnas. |
 | §12 arrastre del robot con el dedo | **No hay arrastre**: el lienzo usa `touch-action: pan-y` para no secuestrar el scroll. En táctil manda el **giroscopio** (auto en Android; iOS pide permiso con un botón). |
 | §15 "conectar formulario" pendiente | Hecho: `api/contacto.js` (ver Infra). |
-| Paleta estricta blanco/negro/rojo | Sigue vigente, con **dos excepciones deliberadas**: el degradé multicolor de `.rv-fullcolor-badge` (cita el wordmark de Dahua) y el verde del filtro IR de esa tesela. |
+| Paleta estricta blanco/negro/rojo | Sigue vigente, con **dos excepciones deliberadas**: el dorado del sello HIK Tech Ambassador (`.hik-embajador`, sobre placa negra propia) y el verde del filtro IR del comparador de visión nocturna a color. La insignia `.rv-fullcolor-badge` ya no cita ningún wordmark (28/11): blanco con texto rojo. |
 
 ## Infra y despliegue
 - **Cloudflare Pages** (`redvision-web`): dominios `redvision.com.ar`, `www.redvision.com.ar` y
@@ -76,8 +76,19 @@ dice este archivo manda:**
 
 ## Qué NO se puede romper (institucional)
 - Registro profesional, tratamiento impersonal o de usted; sin voseo ni coloquialismos.
-- **Multimarca**: Dahua es plataforma de referencia, no el único catálogo. Todo copy nuevo (fichas de
-  producto, categorías) debe sostener esa impresión.
+- **Multimarca sin marca de referencia (decisión del dueño, 28/11)**: REDVISION ya no muestra convenio
+  ni vínculo especial con Dahua (sigue siendo distribuidor autorizado, pero el sitio no le da visibilidad
+  propia). **Dahua es una marca más del catálogo** (productos, filtro de marca, cinta de marcas). Lo que
+  sí se destaca: REDVISION es **Hik Tech Ambassador** de Hikvision (una de las cuatro empresas de
+  Argentina con esa distinción), con el sello dorado `SelloAmbassador.jsx`. Ningún copy presenta a una
+  marca como plataforma principal o de referencia, ni usa nombres comerciales de un fabricante como si
+  fueran tecnologías del sitio (en lo institucional: «visión nocturna a color», «analítica de video»,
+  «video HD por coaxil», nunca Full-Color, WizSense, HDCVI, DSS…). Las facetas técnicas del catálogo
+  (`specs.js`) sí reconocen esos nombres porque describen productos.
+  **Dos versiones de la placa** (28/11): tema claro = placa dorada con letras negras y pastilla HIK
+  plateada; tema oscuro = placa negra, «Ambassador» dorado, «TECH» plateado (`tono="oro"|"negro"` las
+  fuerza). La segunda «a» es un objetivo con su palo recto a la derecha, del alto exacto del anillo.
+  Alto mínimo 40 px (`compacto`; «TECH» ≥ 13 px): nunca achicarlo por debajo.
 - **No inventar cifras** (stock, precios, métricas); las reseñas de Google van textuales
   (`public/resenas.json`).
 - Orden del negocio: 1 comercialización (mayorista y minorista), 2 asesoramiento técnico, 3 formación para
@@ -152,8 +163,10 @@ siguientes.
   `data-zona="tienda"` (velo del video casi opaco) y las superficies son `.rv-solido` / `.rv-sutil`
   (blanco pleno, borde 1 px, sin `backdrop-filter`). Tarjetas de producto, departamentos y beneficios
   del inicio también son sólidos. El vidrio queda para lo institucional (hero, barra, pestañas).
-- Sello **"Distribuidor oficial Dahua"** (`PreHeader` en `Navbar.jsx`, logo oficial
-  `public/marcas/dahua.svg` en chip blanco): segunda fila de la barra, hero, menú móvil y fichas Dahua.
+- Sello **«HIK Tech Ambassador»** dorado (`SelloAmbassador.jsx`, props `compacto` y `className`; estilos
+  `.hik-embajador` en `index.css`; desde el 28/11 reemplaza al de «Distribuidor oficial Dahua»): barra
+  (vía `PreHeader` de `Navbar.jsx`, se conserva el nombre), hero, menú móvil, pie, fichas y portada de
+  Hikvision (`identidad.embajador` en `marcas.js`) y su tarjeta en la cinta de marcas.
 - **Logos (17/11):** marcas en `public/marcas/` como SVG oficiales sanitizados (sin scripts, metadatos,
   ids ni fondo; viewBox al dibujo con 3 % de aire parejo): Dahua (nunca `dahua-logo.png`, borroso en 2x),
   Hikvision, Imou (vector negro con el naranja #F08C00 del logo oficial), TP-Link y Tenda. **EZVIZ sin
@@ -164,7 +177,7 @@ siguientes.
   (en dark el aro pasa a blanco), `favicon.png` y `apple-touch-icon.png` renderizados de él;
   `og-image.jpg` 1200x630 con URL absoluta. `redvision-logo.png` queda para el JSON-LD.
 - **Barra en una sola fila (13/11):** logo · «Productos» (clic al catálogo, flecha o cursor: líneas y
-  marcas) · «Empresa ▾» (Empresa, Proyectos, Tecnología, Capacitación) · buscador · sello Dahua (2xl) ·
+  marcas) · «Empresa ▾» (Empresa, Proyectos, Tecnología, Capacitación) · buscador · sello HIK Tech Ambassador (xl) ·
   ingresar · favoritos · tema · carrito. En teléfono: logo · lupa (despliega el buscador) · carrito ·
   menú. Hero y páginas arrancan a ~104–124 px.
 - **Inicio sin saturar (13/11):** hero con «Ver todos los productos», banda roja, **un solo carrusel

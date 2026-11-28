@@ -41,7 +41,7 @@ const INSTITUCIONAL = [
     to: '/capacitaciones',
     eyebrow: 'Formación técnica',
     titulo: 'Capacitación para instaladores',
-    texto: 'Talleres prácticos sobre plataformas Dahua, redes para video y configuración de equipos.',
+    texto: 'Talleres prácticos sobre videovigilancia, redes para video y configuración de equipos.',
     cta: 'Ver capacitaciones',
   },
   {
@@ -71,7 +71,7 @@ function BandaTienda({ compacta = false }) {
           {compacta ? '¿Listo para comprar?' : 'Todos los productos, con precio y disponibilidad'}
         </span>
         <span className="mt-1.5 block text-sm text-white/85">
-          {total > 0 ? `${total} productos · ` : ''}Dahua, Hikvision, Imou y accesorios de las principales marcas
+          {total > 0 ? `${total} productos · ` : ''}Catálogo multimarca con equipos y accesorios de las principales marcas
         </span>
       </span>
       <span className="relative inline-flex min-h-[52px] w-full shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 font-display text-sm font-bold uppercase tracking-wide text-rv-red transition-colors group-hover:bg-black group-hover:text-white sm:w-auto">
@@ -228,11 +228,11 @@ export default function Inicio({ onRobotListo }) {
         <Beneficios />
         <BandaMayorista />
 
-        <section aria-label="Tecnología Full-Color">
+        <section aria-label="Visión nocturna a color">
           <TileFullColor />
           <p className="mt-3 text-center">
             <Link to="/tecnologia" className="rv-link font-display text-xs font-semibold uppercase tracking-wide">
-              Conocer las plataformas y tecnologías Dahua
+              Conocer las tecnologías de seguridad electrónica
             </Link>
           </p>
         </section>

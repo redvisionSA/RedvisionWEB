@@ -69,8 +69,8 @@ export const LINEAS_CATALOGO = [
     titulo: 'Videovigilancia',
     resumen: 'Captación, grabación y almacenamiento.',
     texto:
-      'Cámaras domo, bullet, multisensor, PTZ y motorizadas en tecnología IP y HDCVI. Grabadores NVR y XVR escalables en canales, discos de vigilancia dimensionados para operación continua y accesorios de montaje certificados.',
-    detalles: ['IP y HDCVI', 'NVR y XVR', 'Almacenamiento de vigilancia'],
+      'Cámaras domo, bullet, multisensor, PTZ y motorizadas en tecnología IP y analógica de alta definición. Grabadores NVR y XVR escalables en canales, discos de vigilancia dimensionados para operación continua y accesorios de montaje certificados.',
+    detalles: ['IP y analógica HD', 'NVR y XVR', 'Almacenamiento de vigilancia'],
   },
   {
     id: 'accesos',
@@ -96,7 +96,7 @@ export const LINEAS_CATALOGO = [
     titulo: 'Redes y conectividad',
     resumen: 'La infraestructura que sostiene el sistema.',
     texto:
-      'Switches PoE y EPoE, enrutadores, enlaces inalámbricos punto a punto, patcheras, cable UTP interior y exterior, y fibra óptica. El rendimiento de una plataforma de video depende de su red tanto como de sus cámaras.',
+      'Switches PoE y PoE de largo alcance, enrutadores, enlaces inalámbricos punto a punto, patcheras, cable UTP interior y exterior, y fibra óptica. El rendimiento de una plataforma de video depende de su red tanto como de sus cámaras.',
     detalles: ['Switches PoE', 'Enlaces inalámbricos', 'Cableado y fibra'],
   },
   {
@@ -208,21 +208,20 @@ export default function TileCatalogo({ className = '' }) {
 /* =========================================================================
  * MULTIMARCA
  *
- * Tesela dedicada. Sin ella, la presencia de Dahua en la barra, en el pie y
- * en la seccion de tecnologia deja la impresion de una marca unica, y eso
- * cierra operaciones que la empresa si puede atender.
+ * Tesela dedicada al criterio multimarca. Desde el 28/11 ninguna marca se
+ * presenta como referencia: el equipamiento se elige por el requerimiento.
  * ====================================================================== */
 const CRITERIOS = [
   {
-    titulo: 'Dahua Technology',
+    titulo: 'Las principales marcas del mercado',
     texto:
-      'Concentra la mayor parte del catálogo por su integración nativa entre cámaras, grabadores, control de accesos y software de gestión, y por la continuidad de su soporte.',
+      'Cámaras, grabadores, control de accesos, alarmas, redes y energía de fabricantes reconocidos, con garantía de fábrica y soporte técnico.',
     destacado: true,
   },
   {
-    titulo: 'Otras marcas del mercado',
+    titulo: 'Equipamiento a pedido',
     texto:
-      'Cotizamos e incorporamos equipamiento de cualquier fabricante cuando el requerimiento, la normativa del cliente o una plataforma preexistente así lo exigen.',
+      'Cotizamos e incorporamos equipamiento de otros fabricantes cuando el requerimiento, la normativa del cliente o una plataforma preexistente así lo exigen.',
     destacado: false,
   },
   {
@@ -238,15 +237,14 @@ export function TileMarcas({ className = '' }) {
     <GlassPanel className={`flex flex-col p-6 sm:p-7 ${className}`}>
       <p className="rv-eyebrow mb-2">Catálogo multimarca</p>
       <h3 className="text-onglass font-display text-xl font-bold sm:text-2xl">
-        Una plataforma de referencia,
+        Varias marcas,
         <br />
-        <span className="font-light">el mercado completo como respaldo</span>
+        <span className="font-light">un mismo criterio técnico</span>
       </h3>
 
       <p className="rv-muted mt-3 text-sm leading-relaxed">
-        Recomendamos Dahua porque entendemos que ofrece la mejor relación entre prestaciones,
-        integración y soporte. Esa preferencia no limita la oferta: el objetivo es cubrir el
-        requerimiento del cliente con el equipamiento que mejor lo resuelva.
+        Seleccionamos el equipamiento por prestaciones, integración y soporte, no por la marca. El
+        objetivo es cubrir el requerimiento del cliente con el equipamiento que mejor lo resuelva.
       </p>
 
       <ul className="mt-6 flex flex-1 flex-col gap-2.5">

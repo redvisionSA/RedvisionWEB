@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useSite } from '../context/SiteContext.jsx'
 import GlassPanel from './GlassPanel.jsx'
 import EMPRESA from '../datos/empresa.js'
+import SelloAmbassador from './SelloAmbassador.jsx'
 import { useTienda } from '../tienda/TiendaContext.jsx'
 import { enlaceCategoria } from '../tienda/categorias.js'
 
@@ -92,8 +93,8 @@ export default function Footer() {
             />
             <p className="rv-muted mt-5 max-w-sm text-sm leading-relaxed">
               Comercialización de equipamiento de seguridad electrónica en Argentina, con catálogo
-              multimarca y Dahua Technology como plataforma de referencia. Asesoramiento técnico y
-              formación para instaladores.
+              multimarca de las principales marcas del mercado. Asesoramiento técnico y formación para
+              instaladores.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -153,25 +154,14 @@ export default function Footer() {
             </dl>
           </div>
 
-          {/* Respaldo tecnologico */}
+          {/* Distincion del fabricante (decision del 28/11): el sello HIK Tech Ambassador
+              reemplaza al de una marca de referencia. El catalogo sigue siendo multimarca. */}
           <div className="lg:col-span-2">
-            <h3 className="rv-eyebrow">Plataforma de referencia</h3>
-            {/* Chip blanco: el wordmark oficial de Dahua es negro y asi se lee
-                igual en clear mode y en dark mode, sin retocar la marca. */}
-            <span className="rv-chip-marca mt-5 px-4 py-3">
-              <img
-                src="/marcas/dahua.svg"
-                alt="Dahua Technology"
-                width="147"
-                height="44"
-                className="h-11 w-auto object-contain"
-                loading="lazy"
-                decoding="async"
-              />
-            </span>
+            <h3 className="rv-eyebrow">Distinción</h3>
+            <SelloAmbassador compacto className="mt-5" />
             <p className="rv-muted mt-4 text-xs leading-relaxed">
-              Distribuidor oficial de Dahua Technology. Comercializamos además las principales marcas del mercado. Los
-              nombres y logotipos citados pertenecen a sus respectivos titulares.
+              {EMPRESA.nombre} es Hik Tech Ambassador oficial de Hikvision. Comercializamos las principales marcas
+              del mercado. Los nombres y logotipos citados pertenecen a sus respectivos titulares.
             </p>
           </div>
         </div>

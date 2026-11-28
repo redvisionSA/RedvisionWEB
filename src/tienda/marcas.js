@@ -31,24 +31,27 @@ import { normalizarTexto } from './formato.js'
 
 export const MARCAS_DISPOSITIVOS = [
   {
-    clave: 'dahua',
-    nombre: 'Dahua Technology',
-    color: '#326795',
-    logo: '/marcas/dahua.svg',
-    proporcion: 130.28 / 40.44,
-    oficial: true,
-    patron: /dahua/,
-    texto: 'Plataforma de referencia: cámaras, grabadores, control de accesos, alarmas y software integrados.',
-  },
-  {
     clave: 'hikvision',
     nombre: 'Hikvision',
     color: '#D71820',
     logo: '/marcas/hikvision.svg',
     proporcion: 158.7 / 21.17,
     oficial: false,
+    /* Hik Tech Ambassador (28/11): REDVISION es una de las cuatro empresas de Argentina con
+       esta distinción de Hikvision. Lleva el sello dorado donde se habla de la marca. */
+    embajador: true,
     patron: /hikvision|hik ?connect|hilook/,
-    texto: 'Videovigilancia, grabación y control de accesos Hikvision.',
+    texto: 'Videovigilancia, grabación y control de accesos. REDVISION es Hik Tech Ambassador oficial.',
+  },
+  {
+    clave: 'dahua',
+    nombre: 'Dahua Technology',
+    color: '#326795',
+    logo: '/marcas/dahua.svg',
+    proporcion: 130.28 / 40.44,
+    oficial: false,
+    patron: /dahua/,
+    texto: 'Cámaras, grabadores, control de accesos y alarmas Dahua.',
   },
   {
     clave: 'imou',

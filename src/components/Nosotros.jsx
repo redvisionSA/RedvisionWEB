@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { enlaceConsulta } from '../tienda/whatsapp.js'
 import GlassPanel from './GlassPanel.jsx'
+import { LINEAS_CATALOGO } from './Servicios.jsx'
+import { LINEAS as TECNOLOGIAS } from './Tecnologia.jsx'
 
 /**
  * Nosotros.jsx
@@ -61,11 +63,12 @@ function useEnVista(margen = '-15%') {
 }
 
 /* ============================================================ divisiones */
-/* Cifras verificables contra el propio sitio: no hay numeros inventados. */
+/* Cifras verificables contra el propio sitio: no hay numeros inventados.
+   Las dos ultimas se cuentan de las teselas que las muestran. */
 const DIVISIONES = [
   { valor: 3, sufijo: '', etiqueta: 'Áreas de actividad' },
-  { valor: 6, sufijo: '', etiqueta: 'Líneas de producto' },
-  { valor: 5, sufijo: '', etiqueta: 'Plataformas Dahua' },
+  { valor: LINEAS_CATALOGO.length, sufijo: '', etiqueta: 'Líneas de producto' },
+  { valor: TECNOLOGIAS.length, sufijo: '', etiqueta: 'Tecnologías destacadas' },
 ]
 
 function Metrica({ valor, sufijo, etiqueta, activo }) {

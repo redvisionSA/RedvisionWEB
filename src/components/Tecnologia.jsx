@@ -4,8 +4,12 @@ import GlassPanel from './GlassPanel.jsx'
 /**
  * Tecnologia.jsx
  * -----------------------------------------------------------------------
- *   TileFullColor   comparador deslizante Full-Color contra infrarrojo
- *   TileTecnologia  (default) conmutador de plataformas Dahua del catalogo
+ *   TileFullColor   comparador deslizante: vision nocturna a color contra infrarrojo
+ *   TileTecnologia  (default) conmutador de tecnologias de seguridad electronica
+ *
+ * Decision del 28/11: ninguna marca se presenta como referencia. Aca van
+ * conceptos genericos de la industria, nunca nombres comerciales de un
+ * fabricante.
  */
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
@@ -23,7 +27,7 @@ const FILTRO_COLOR = 'saturate(1.3) contrast(1.06) brightness(1.03)'
  * Ilustracion vectorial propia, no una foto de stock. Tres razones:
  *   - Pesa cero: va inline en el bundle, no hay descarga.
  *   - Es nitida en cualquier tamano y en cualquier pantalla.
- *   - Concentra a proposito los elementos que Full-color permite identificar
+ *   - Concentra a proposito los elementos que la captacion a color permite identificar
  *     y el infrarrojo borra: color de vehiculo, color de ropa, patente,
  *     senaletica. Una foto cualquiera rara vez los tiene todos juntos.
  *
@@ -190,7 +194,7 @@ function EscenaNocturna({ titulo }) {
  * validado en este mismo componente antes de probar la lente.
  */
 export function TileFullColor({ className = '' }) {
-  const [pos, setPos] = useState(58) // % visible del lado Full-Color (izquierda)
+  const [pos, setPos] = useState(58) // % visible del lado a color (izquierda)
   const [arrastrando, setArrastrando] = useState(false)
   const contRef = useRef(null)
 
@@ -245,19 +249,19 @@ export function TileFullColor({ className = '' }) {
     <GlassPanel className={`flex flex-col overflow-hidden p-6 sm:p-8 ${className}`}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
-          <p className="rv-eyebrow mb-2">Tecnología Dahua · Full-Color</p>
+          <p className="rv-eyebrow mb-2">Visión nocturna a color</p>
           <h2 className="text-onglass font-display text-2xl font-bold sm:text-3xl">
             Captación a color contra <span className="font-light">infrarrojo</span>
           </h2>
           <p className="rv-muted mt-3 text-sm leading-relaxed">
-            <strong className="text-onglass font-semibold">Full-Color</strong> es la tecnología de
-            Dahua Technology que reemplaza la silueta infrarroja por color real, las 24 horas y sin
-            luz ambiente: conserva el color del vehículo y de la vestimenta, y la patente legible.
-            Desplace el control para comparar ambos modos de captación.
+            La <strong className="text-onglass font-semibold">visión nocturna a color</strong> reemplaza
+            la silueta infrarroja por color real aun con muy poca luz: conserva el color del vehículo y
+            de la vestimenta, y la patente legible. Desplace el control para comparar ambos modos de
+            captación.
           </p>
         </div>
         <span className="rv-fullcolor-badge shrink-0 self-start sm:self-auto">
-          <span className="rv-fullcolor-text">Full-Color</span>
+          <span className="rv-fullcolor-text">Color de noche</span>
         </span>
       </div>
 
@@ -297,11 +301,11 @@ export function TileFullColor({ className = '' }) {
           style={{ background: 'radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(0,0,0,0.55) 100%)' }}
         />
 
-        {/* Capa superior: Full-Color, recortada por el control deslizante.
+        {/* Capa superior: a color, recortada por el control deslizante.
             Sin mascara de camara: es la realidad que el control revela. */}
         <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
           <div className="h-full w-full" style={{ filter: FILTRO_COLOR }}>
-            <Capa titulo="Escena captada con tecnología Full-Color: los colores reales se conservan" />
+            <Capa titulo="Escena captada con visión nocturna a color: los colores reales se conservan" />
           </div>
         </div>
 
@@ -319,7 +323,7 @@ export function TileFullColor({ className = '' }) {
 
         {/* Etiquetas fijas */}
         <span className="rv-chip absolute left-3 top-3 text-black/80 dark:text-white/80">Infrarrojo</span>
-        <span className="rv-chip absolute right-3 top-3 text-rv-red">Full-Color</span>
+        <span className="rv-chip absolute right-3 top-3 text-rv-red">A color</span>
 
         {/* Control deslizante */}
         <div
@@ -329,11 +333,11 @@ export function TileFullColor({ className = '' }) {
           <button
             type="button"
             role="slider"
-            aria-label="Comparador Full-Color contra infrarrojo"
+            aria-label="Comparador de captación a color contra infrarrojo"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(pos)}
-            aria-valuetext={`${Math.round(pos)} por ciento Full-Color`}
+            aria-valuetext={`${Math.round(pos)} por ciento a color`}
             tabIndex={0}
             onKeyDown={onKeyDown}
             onPointerDown={(e) => {
@@ -362,53 +366,57 @@ export function TileFullColor({ className = '' }) {
 }
 
 /* =========================================================================
- * 2. PLATAFORMAS DAHUA DEL CATALOGO
+ * 2. TECNOLOGIAS DE SEGURIDAD ELECTRONICA
+ *
+ * Conceptos genericos, presentes en equipos de varias marcas del catalogo.
+ * Los datos destacados describen la tecnologia, no son cifras de un
+ * fabricante: no se agregan porcentajes ni rendimientos sin fuente.
  * ===================================================================== */
 export const LINEAS = [
   {
-    id: 'wizsense',
-    marca: 'WizSense',
-    titulo: 'Analítica embebida en el borde',
+    id: 'analitica',
+    marca: 'Analítica de video',
+    titulo: 'Detección de personas y vehículos',
     texto:
-      'Algoritmo de aprendizaje profundo que clasifica persona y vehículo y descarta el resto del movimiento. Vegetación, insectos, lluvia y sombras dejan de generar eventos: el operador atiende avisos pertinentes y la búsqueda posterior se filtra por atributo.',
-    dato: '−90%',
-    datoPie: 'reducción de falsas alarmas',
+      'Algoritmos de aprendizaje profundo, en la cámara o en el grabador, que clasifican persona y vehículo y descartan el resto del movimiento. Vegetación, insectos, lluvia y sombras dejan de generar eventos: el operador atiende avisos pertinentes y la búsqueda posterior se filtra por atributo.',
+    dato: 'IA',
+    datoPie: 'clasificación de cada evento',
   },
   {
-    id: 'fullcolor',
-    marca: 'Full-Color',
-    titulo: 'Color real sin luz ambiente',
+    id: 'color',
+    marca: 'Visión nocturna a color',
+    titulo: 'Color real con muy poca luz',
     texto:
-      'Sensor de gran apertura combinado con iluminación cálida sostenida. La grabación nocturna conserva el color de la vestimenta y del vehículo, y pasa de registrar una silueta a aportar material identificatorio.',
+      'Sensores de gran apertura combinados con iluminación cálida. La grabación nocturna conserva el color de la vestimenta y del vehículo, y pasa de registrar una silueta a aportar material identificatorio.',
     dato: '24 h',
-    datoPie: 'captación a color continua',
+    datoPie: 'captación a color',
   },
   {
-    id: 'tioc',
-    marca: 'TiOC',
-    titulo: 'Tres funciones en un solo equipo',
+    id: 'disuasion',
+    marca: 'Disuasión activa',
+    titulo: 'Captación, luz y alarma en un solo equipo',
     texto:
-      'Captación, iluminación y respuesta en un mismo equipo: reflector estroboscópico, sirena y audio bidireccional ante la detección perimetral. Integra en un solo dispositivo funciones que de otro modo requieren cámara y panel de disuasión por separado.',
+      'Reflector, sirena y audio bidireccional que responden ante la detección perimetral. Integra en un solo dispositivo funciones que de otro modo requieren cámara y panel de disuasión por separado.',
     dato: '3 en 1',
     datoPie: 'captación, luz y alarma',
   },
   {
-    id: 'hdcvi',
-    marca: 'HDCVI',
-    titulo: 'Migración sobre el coaxil existente',
+    id: 'coaxil',
+    marca: 'Video HD por coaxil',
+    titulo: 'Migración sobre el cableado existente',
     texto:
-      'Alta definición sobre el cableado coaxial existente, con analítica SMD Plus para descartar falsas alarmas. Es la vía de actualización para instalaciones analógicas donde la obra civil resulta inviable.',
+      'Alta definición sobre el cableado coaxial existente, con detección de movimiento inteligente para descartar falsas alarmas. Es la vía de actualización para instalaciones analógicas donde la obra civil resulta inviable.',
     dato: '0 obra',
     datoPie: 'reutiliza el coaxial existente',
   },
   {
-    id: 'dss',
-    marca: 'DSS / DMSS',
-    titulo: 'Gestión centralizada y móvil',
+    id: 'gestion',
+    marca: 'Gestión centralizada',
+    titulo: 'Una consola para todas las sedes',
     texto:
-      'Administración multisitio con perfiles de usuario, mapa electrónico y auditoría de eventos, con acceso móvil de permisos diferenciados. La licencia de gestión no representa un costo adicional.',
+      'Administración multisitio con perfiles de usuario, mapa electrónico y auditoría de eventos, con acceso desde el teléfono y permisos diferenciados por usuario.',
     dato: 'Multisitio',
-    datoPie: 'una consola para todas las sedes',
+    datoPie: 'consola y acceso móvil',
   },
 ]
 
@@ -418,20 +426,19 @@ export default function TileTecnologia({ className = '' }) {
 
   return (
     <GlassPanel className={`flex flex-col p-6 sm:p-8 ${className}`}>
-      <p className="rv-eyebrow mb-2">Plataforma de referencia</p>
+      <p className="rv-eyebrow mb-2">Tecnologías de seguridad electrónica</p>
       <h2 className="text-onglass font-display text-2xl font-bold sm:text-3xl">
-        <span className="text-rv-red">Dahua Technology</span>, dentro de un catálogo multimarca
+        La tecnología adecuada <span className="text-rv-red">para cada escenario</span>
       </h2>
       <p className="rv-muted mt-3 max-w-3xl text-sm leading-relaxed">
-        Dahua concentra la mayor parte de nuestro catálogo por su integración nativa entre cámaras,
-        grabadores, control de accesos, detección de intrusión y software de gestión: el sistema
-        crece sin incompatibilidades a lo largo del tiempo. Cuando el proyecto lo requiere,
-        incorporamos equipamiento de otras marcas del mercado o convivimos con plataformas ya
-        instaladas mediante estándares abiertos.
+        El catálogo multimarca reúne equipamiento de las principales marcas del mercado con estas
+        tecnologías. El asesoramiento técnico previo a la compra define cuál conviene en cada
+        instalación y, cuando ya hay un sistema instalado, cómo convive con el equipamiento nuevo
+        mediante estándares abiertos.
       </p>
 
       {/* Conmutador */}
-      <div role="tablist" aria-label="Plataformas Dahua" className="mt-6 flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Tecnologías de seguridad electrónica" className="mt-6 flex flex-wrap gap-2">
         {LINEAS.map((item) => {
           const esActivo = item.id === activo
           return (

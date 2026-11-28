@@ -518,7 +518,7 @@
     pointer-events: none;
   }
 
-  /* Chip blanco para el logotipo de Dahua.
+  /* Chip blanco para el logotipo de una marca.
      El wordmark oficial es negro; sobre el chip conserva sus colores exactos
      y se lee igual en clear mode y en dark mode. */
   .rv-chip-marca {
@@ -651,12 +651,11 @@
            dark:text-white/80 dark:hover:text-rv-red;
   }
 
-  /* --- Insignia "Full-Color" ------------------------------------------
-     Unica superficie multicolor del sitio, y a proposito: Dahua nombra y
-     presenta esta tecnologia con su propio wordmark en degrade. Citarlo en
-     la tesela que la explica es "usar la terminologia de la marca" tal
-     como lo pidio direccion; en cualquier otro lugar del sitio se vuelve a
-     la paleta estricta blanco/negro/rojo. */
+  /* --- Insignia "visión nocturna a color" ----------------------------
+     Placa blanca con el texto en el rojo del sitio. Hasta el 28/11 citaba
+     en degradé multicolor el wordmark de un fabricante; desde entonces
+     ninguna marca se destaca y la insignia vuelve a la paleta estricta
+     blanco/negro/rojo. */
   .rv-fullcolor-badge {
     @apply inline-flex items-center rounded-pill px-4 py-2 font-display text-sm font-bold tracking-tight;
     background: rgba(255, 255, 255, 0.95);
@@ -665,10 +664,7 @@
   }
 
   .rv-fullcolor-text {
-    background-image: linear-gradient(90deg, #ff3d5a 0%, #ff9f3d 26%, #ffd23d 46%, #3ddc84 64%, #3dc9ff 82%, #7b5bff 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #d61922;
   }
 
   /* Aspecto 6: lectura OSD sobre el vidrio (2 px, mono), no una píldora */
@@ -1276,4 +1272,54 @@
   font-size: 0.8rem;
   line-height: 1.5;
   color: var(--ia-suave);
+}
+
+
+/* ------------------------------------------------------------------------
+ * Sello HIK Tech Ambassador (src/components/SelloAmbassador.jsx).
+ * Las dos versiones de la placa del programa:
+ *   claro   placa dorada, letras negras, pastilla HIK plateada
+ *   oscuro  placa negra, «Ambassador» dorado, «TECH» plateado, HIK dorada
+ * Cada una con su fondo propio: se lee sobre cualquier página. Alto mínimo
+ * pensado para que «TECH» nunca quede por debajo de ~13 px.
+ * ---------------------------------------------------------------------- */
+.hik-embajador {
+  --hik-pastilla: var(--g-plata);
+  --hik-letras: #17150f;
+  --hik-tech: #17150f;
+  --hik-amb: #17150f;
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 5px 13px 5px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #b98f3c 0%, #f1d98c 38%, #d6b464 58%, #f5e3a4 78%, #c09748 100%);
+  border: 1px solid rgba(110, 80, 20, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 220, 0.6),
+    0 8px 20px -12px rgba(150, 110, 30, 0.75);
+  flex-shrink: 0;
+}
+.hik-embajador--negro,
+html.dark .hik-embajador:not(.hik-embajador--oro) {
+  --hik-pastilla: var(--g-oro);
+  --hik-letras: #17150f;
+  --hik-tech: var(--g-plata);
+  --hik-amb: var(--g-oro);
+  background: linear-gradient(180deg, #1c1c20 0%, #0a0a0c 100%);
+  border-color: rgba(214, 178, 74, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 170, 0.16),
+    0 8px 20px -12px rgba(214, 178, 74, 0.7);
+}
+.hik-embajador__svg {
+  display: block;
+  height: 100%;
+  width: auto;
+  overflow: visible;
+}
+.hik-embajador--compacto {
+  height: 40px;
+  padding: 4px 11px 4px 9px;
+  border-radius: 9px;
 }

@@ -80,7 +80,7 @@ export function Empresa() {
 export function TecnologiaPagina() {
   usePagina({
     titulo: 'Tecnología',
-    descripcion: 'Tecnologías y plataformas Dahua: Full-Color, WizSense, WizMind, HDCVI y más. Catálogo multimarca.',
+    descripcion: 'Tecnologías de seguridad electrónica: visión nocturna a color, analítica de video, disuasión activa, video HD por coaxil y gestión centralizada. Catálogo multimarca.',
   })
   return (
     <Pagina>
@@ -89,10 +89,10 @@ export function TecnologiaPagina() {
         eyebrow="Tecnología"
         titulo={
           <>
-            Plataformas que <span className="text-rv-red">ven más</span>
+            Tecnologías que <span className="text-rv-red">ven más</span>
           </>
         }
-        texto="Dahua Technology es nuestra plataforma de referencia por su integración entre cámaras, grabadores, control de accesos y software. El catálogo es multimarca."
+        texto="Las tecnologías que hoy definen un sistema de seguridad electrónica, en equipamiento de las principales marcas del mercado. El catálogo es multimarca."
       />
       <div className={rejilla}>
         <TileFullColor className="md:col-span-6 lg:col-span-12" />

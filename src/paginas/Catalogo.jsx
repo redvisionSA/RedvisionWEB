@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import SelloAmbassador from '../components/SelloAmbassador.jsx'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTienda } from '../tienda/TiendaContext.jsx'
 import {
@@ -442,11 +443,7 @@ export default function Catalogo() {
           <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: marcaUnica.identidad?.color || '#0b0b0d' }} aria-hidden="true" />
           <LogoMarca marca={marcaUnica} alto={40} className="pl-2" />
           <div className="min-w-0 flex-1">
-            {marcaUnica.identidad?.oficial && (
-              <span className="mb-1 inline-block rounded-md bg-black px-2 py-1 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-white dark:bg-white dark:text-black">
-                Distribuidor oficial
-              </span>
-            )}
+            {marcaUnica.identidad?.embajador && <SelloAmbassador compacto className="mb-2" />}
             <p className="text-sm leading-relaxed text-black/70 dark:text-white/70">
               {marcaUnica.identidad?.texto || `Productos ${marcaUnica.nombre} disponibles en REDVISION.`}
             </p>

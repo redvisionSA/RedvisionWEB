@@ -3,6 +3,7 @@ import { useTienda } from './TiendaContext.jsx'
 import { MARCAS_DISPOSITIVOS } from './marcas.js'
 import { LogoMarca } from './piezas.jsx'
 import { IconoFlecha } from './Iconos.jsx'
+import SelloAmbassador from '../components/SelloAmbassador.jsx'
 
 /**
  * Cinta automatica de marcas: avanza sola y en bucle (la lista va dos veces y
@@ -20,16 +21,12 @@ function Tarjeta({ item, oculta }) {
       <span className="flex h-12 items-center">
         <LogoMarca marca={marca} alto={26} anchoMax={144} conChip caja="h-12 w-[172px]" />
       </span>
+      {id.embajador && <SelloAmbassador compacto className="mt-3 self-start" />}
       <span className="mt-3 line-clamp-2 text-sm leading-relaxed text-black/70 dark:text-white/70">{id.texto}</span>
       <span className="mt-auto flex items-center justify-between pt-4 font-display text-xs font-semibold uppercase tracking-wide text-black dark:text-white">
         {n > 0 ? `Ver ${n} productos` : 'Ver productos'}
         <IconoFlecha className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
       </span>
-      {id.oficial && (
-        <span className="absolute right-3 top-2.5 rounded-md bg-black px-2 py-1 font-display text-[9px] font-bold uppercase tracking-[0.14em] text-white dark:bg-white dark:text-black">
-          Distribuidor oficial
-        </span>
-      )}
     </>
   ) : (
     <>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SelloAmbassador from './SelloAmbassador.jsx'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useSite } from '../context/SiteContext.jsx'
 import GlassPanel from './GlassPanel.jsx'
@@ -69,47 +70,13 @@ const CloseIcon = (p) => (
 
 /* ============================================================== PreHeader */
 /**
- * Sello "Distribuidor oficial Dahua".
- *
- * Logotipo oficial de Dahua Technology (public/marcas/dahua.svg, el mismo de
- * la tienda: vectorial, nitido en cualquier pantalla) sin alterar
- * colores ni proporciones. Como el wordmark es negro y rojo, viaja siempre
- * dentro de un chip blanco (.rv-chip-marca): se lee igual en clear y en dark.
- *
- *   variante 'chrome'  pastilla de vidrio de la barra
- *   variante 'solido'  superficie blanca plena (tienda, fichas)
+ * Sello de la barra: «HIK Tech Ambassador» de Hikvision, en dorado
+ * (SelloAmbassador). Reemplaza desde el 28/11 al de «Distribuidor oficial
+ * Dahua»: REDVISION sigue vendiendo Dahua, pero ya no destaca un vínculo con
+ * esa marca. Se conserva el nombre PreHeader para no tocar a quien lo usa.
  */
-export function PreHeader({ className = '', variante = 'chrome', compacto = false }) {
-  return (
-    <div
-      className={`flex items-center gap-2.5 rounded-pill ${compacto ? 'h-10 px-2.5' : 'h-12 px-3.5'} ${
-        variante === 'solido' ? 'rv-solido !rounded-full' : 'glass-chrome'
-      } ${className}`}
-      style={{ borderRadius: 999 }}
-      title="REDVISION es distribuidor oficial de Dahua Technology"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-rv-red" aria-hidden="true">
-        <path d="M12 3 4.5 6v5.5c0 4.4 3.1 8 7.5 9.5 4.4-1.5 7.5-5.1 7.5-9.5V6Z" />
-        <path d="m9 12 2 2 4-4" />
-      </svg>
-      <span className="whitespace-nowrap font-display text-[10px] font-bold uppercase leading-tight tracking-[0.16em] text-black/80 dark:text-white/85">
-        Distribuidor
-        <br />
-        oficial
-      </span>
-      <span className={`rv-chip-marca ${compacto ? 'px-2 py-1' : 'px-2.5 py-1.5'}`}>
-        <img
-          src="/marcas/dahua.svg"
-          alt="Dahua Technology"
-          width="80"
-          height="24"
-          className={`${compacto ? 'h-[20px]' : 'h-[24px]'} w-auto object-contain`}
-          loading="eager"
-          decoding="async"
-        />
-      </span>
-    </div>
-  )
+export function PreHeader({ className = '', compacto = false }) {
+  return <SelloAmbassador compacto={compacto} className={className} />
 }
 
 /* ============================================================ ThemeSwitch */
@@ -505,7 +472,7 @@ export default function Navbar() {
           <Buscador atajo className="mx-1 hidden min-w-0 flex-1 lg:block" />
 
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 lg:ml-0">
-            <PreHeader compacto className="hidden 2xl:flex" />
+            <PreHeader compacto className="hidden xl:inline-flex" />
             <button
               type="button"
               onClick={() => setBuscarOpen((v) => !v)}
@@ -620,7 +587,7 @@ export default function Navbar() {
             <IconoWhatsapp className="h-4 w-4" />
             Hablar con un asesor
           </a>
-          <PreHeader className="mt-4 w-full justify-center" />
+          <PreHeader className="mx-auto mt-4" />
         </GlassPanel>
       </div>
     </header>
