@@ -206,15 +206,15 @@ export function TileCapacitaciones({ className = '' }) {
 const PILARES = [
   {
     numero: '01',
-    titulo: 'Asesoramiento previo a la operación',
+    titulo: 'Atención al cliente: nuestro mayor diferencial',
     texto:
-      'El equipamiento se define a partir del requerimiento técnico relevado. Si la solución se resuelve con menos puntos y un mejor emplazamiento, esa es la propuesta que presentamos.',
+      'Te atiende una persona que conoce el producto, no un sistema. Asesoramos con criterio técnico antes de la compra, seguimos cada pedido y estamos presentes después: garantías, configuración y dudas de instalación.',
   },
   {
     numero: '02',
-    titulo: 'Cadena de suministro oficial',
+    titulo: 'Importación y cadena de suministro oficial',
     texto:
-      'Producto ingresado por canal oficial, con garantía de fábrica y trazabilidad de número de serie. La disponibilidad de stock es lo que sostiene los plazos de entrega comprometidos.',
+      'Importamos y comercializamos producto por canal oficial, con garantía de fábrica y trazabilidad de número de serie. El stock propio es lo que sostiene los plazos de entrega comprometidos.',
   },
   {
     numero: '03',
@@ -231,15 +231,15 @@ export function TileNosotros({ className = '' }) {
     <GlassPanel className={`flex flex-col p-6 sm:p-8 ${className}`}>
       <p className="rv-eyebrow mb-2">La empresa</p>
       <h2 className="text-onglass font-display text-2xl font-bold sm:text-3xl">
-        Tecnología sin límites, <span className="text-rv-red">ejecución con método</span>
+        Importadores de seguridad electrónica, <span className="text-rv-red">con la atención como diferencia</span>
       </h2>
 
       <p className="rv-muted mt-4 max-w-2xl text-sm leading-relaxed">
-        REDVISION es una empresa de comercialización de seguridad electrónica con departamento
-        técnico propio. Nuestra trayectoria comenzó en la instalación, y esa experiencia define el
-        modo en que asesoramos: conocemos las consecuencias operativas de una decisión de compra mal
-        fundamentada. Hoy la actividad principal es la provisión de equipamiento, sostenida por dos
-        áreas que no se facturan por separado: el asesoramiento técnico y la capacitación.
+        REDVISION es una empresa importadora de artículos de seguridad y tecnología para la
+        seguridad electrónica, con amplia trayectoria en el mercado argentino. Nuestro mayor
+        diferencial es la calidad de la atención al cliente: cada consulta la responde una persona
+        que conoce el producto, antes, durante y después de la compra. Contamos con departamento
+        técnico propio, y nuestros comienzos en la instalación definen cómo asesoramos.
       </p>
 
       <ul className="mt-7 flex flex-col gap-2">

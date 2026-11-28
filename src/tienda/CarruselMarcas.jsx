@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useTienda } from './TiendaContext.jsx'
-import { MARCAS_DISPOSITIVOS } from './marcas.js'
+import { MARCAS_A_LA_VISTA, MARCAS_DISPOSITIVOS } from './marcas.js'
 import { LogoMarca } from './piezas.jsx'
 import { IconoFlecha } from './Iconos.jsx'
-import SelloAmbassador from '../components/SelloAmbassador.jsx'
 
 /**
  * Cinta automatica de marcas: avanza sola y en bucle (la lista va dos veces y
@@ -13,7 +12,6 @@ import SelloAmbassador from '../components/SelloAmbassador.jsx'
  */
 /* Marcas del carrusel (28/11): Hikvision, Dahua, Imou y EZVIZ. TP-Link, Tenda y
    Accesorios siguen en el catálogo, pero no en la cinta. */
-const EN_CARRUSEL = ['hikvision', 'dahua', 'imou', 'ezviz']
 
 function Tarjeta({ item, oculta }) {
   const { id, slug, n, marca } = item
@@ -25,7 +23,6 @@ function Tarjeta({ item, oculta }) {
       <span className="flex h-12 items-center">
         <LogoMarca marca={marca} alto={26} anchoMax={144} conChip caja="h-12 w-[172px]" />
       </span>
-      {id.embajador && <SelloAmbassador compacto className="mt-3 self-start" />}
       <span className="mt-3 line-clamp-2 text-sm leading-relaxed text-black/70 dark:text-white/70">{id.texto}</span>
       <span className="mt-auto flex items-center justify-between pt-4 font-display text-xs font-semibold uppercase tracking-wide text-black dark:text-white">
         {n > 0 ? `Ver ${n} productos` : 'Ver productos'}
@@ -58,7 +55,7 @@ export default function CarruselMarcas() {
   const { catalogo } = useTienda()
   const { marcas, productos } = catalogo.datos
   const items = [
-    ...MARCAS_DISPOSITIVOS.filter((id) => EN_CARRUSEL.includes(id.clave)).map((id) => {
+    ...MARCAS_DISPOSITIVOS.filter((id) => MARCAS_A_LA_VISTA.includes(id.clave)).map((id) => {
       const enCatalogo = marcas.find((m) => m.identidad?.clave === id.clave)
       const slug = enCatalogo?.slug || id.clave
       const n = productos.filter((p) => p.marca?.identidad?.clave === id.clave).length

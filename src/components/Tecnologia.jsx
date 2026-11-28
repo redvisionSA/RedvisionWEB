@@ -31,12 +31,13 @@ const FILTRO_COLOR = 'saturate(1.3) contrast(1.06) brightness(1.03)'
  *     y el infrarrojo borra: color de vehiculo, color de ropa, patente,
  *     senaletica. Una foto cualquiera rara vez los tiene todos juntos.
  *
- * Fotografia real en uso: `public/full-color-real.webp` (Caminito, La Boca,
- * 1900x1259). No hace falta tocar mas codigo para cambiarla: <Capa> la usa
- * apenas existe el archivo con este nombre, y si algun dia se borra, cae
- * sola en la ilustracion de abajo sin romper el layout.
+ * Fotografia real en uso: `public/full-color-noche.webp` (peatonal del
+ * centro de noche, 2000x1333, 28/11). Tiene que ser de noche: la
+ * comparacion con el infrarrojo solo tiene sentido con poca luz. Para
+ * cambiarla se reemplaza el archivo con el mismo nombre. Si algun dia se borra, cae sola en la ilustracion de abajo
+ * sin romper el layout.
  * ====================================================================== */
-const IMAGEN_REAL = '/full-color-real.webp'
+const IMAGEN_REAL = '/full-color-noche.webp'
 
 function EscenaNocturna({ titulo }) {
   return (
@@ -227,7 +228,7 @@ export function TileFullColor({ className = '' }) {
     e.preventDefault()
   }
 
-  /* Si `public/full-color-real.webp` todavia no existe, el <img> dispara
+  /* Si `public/full-color-noche.webp` todavia no existe, el <img> dispara
      onError una sola vez y el componente cae en la ilustracion: nunca se ve
      un icono de imagen rota mientras nadie subio la foto. */
   const [fotoRota, setFotoRota] = useState(false)
@@ -237,6 +238,9 @@ export function TileFullColor({ className = '' }) {
         src={IMAGEN_REAL}
         alt={titulo}
         className="h-full w-full object-cover"
+        style={{ objectPosition: '50% 60%' }}
+        width="2000"
+        height="1333"
         loading="lazy"
         decoding="async"
         onError={() => setFotoRota(true)}
@@ -273,8 +277,8 @@ export function TileFullColor({ className = '' }) {
           setArrastrando(true)
           mover(e.clientX)
         }}
-        className="relative mt-5 aspect-[16/11] w-full touch-pan-y cursor-ew-resize select-none overflow-hidden rounded-glass
-                   sm:mt-6 sm:aspect-[16/9] lg:aspect-[21/9]"
+        className="relative mt-5 aspect-[4/3] w-full touch-pan-y cursor-ew-resize select-none overflow-hidden rounded-glass
+                   sm:mt-6 sm:aspect-[3/2] lg:aspect-[16/9]"
         style={{ border: '1px solid var(--glass-border)' }}
       >
         {/* Capa base: infrarrojo verdoso, con la mascara de una camara real

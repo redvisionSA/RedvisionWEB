@@ -10,6 +10,7 @@ import { EN_LA_BARRA } from '../datos/categorias.js'
 import { IconoCarrito, IconoCorazon, IconoUsuario, IconoWhatsapp } from '../tienda/Iconos.jsx'
 import { useCuenta } from '../cuenta/CuentaContext.jsx'
 import { LogoMarca } from '../tienda/piezas.jsx'
+import { MARCAS_A_LA_VISTA } from '../tienda/marcas.js'
 import EMPRESA from '../datos/empresa.js'
 
 /* Pestañas institucionales: cada una es una pagina propia. La tienda es el
@@ -220,7 +221,7 @@ function BotonCuenta({ className = '' }) {
 /* ========================================================= Mega menu */
 function MarcasMenu({ onCerrar }) {
   const { catalogo } = useTienda()
-  const marcas = catalogo.datos.marcas.filter((m) => m.identidad)
+  const marcas = MARCAS_A_LA_VISTA.map((clave) => catalogo.datos.marcas.find((m) => m.identidad?.clave === clave)).filter(Boolean)
   if (!marcas.length) return null
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 border-t rv-hairline px-2 pt-3">

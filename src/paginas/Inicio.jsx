@@ -47,8 +47,8 @@ const INSTITUCIONAL = [
   {
     to: '/empresa',
     eyebrow: 'La empresa',
-    titulo: 'Tecnología sin límites',
-    texto: 'Comercialización mayorista y minorista, catálogo multimarca y un equipo técnico que responde antes y después de la venta.',
+    titulo: 'Importadores de seguridad electrónica',
+    texto: 'Amplia trayectoria en el mercado argentino y una atención al cliente que es nuestro mayor diferencial, antes y después de la venta.',
     cta: 'Conocer REDVISION',
   },
 ]

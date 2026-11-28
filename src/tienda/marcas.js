@@ -29,6 +29,10 @@ import { normalizarTexto } from './formato.js'
  *   Tenda      #E8511B
  */
 
+/* Las marcas que se muestran a la vista (carrusel y menú Productos), en este
+   orden. TP-Link, Tenda y los accesorios siguen en el catálogo, sin vitrina (28/11). */
+export const MARCAS_A_LA_VISTA = ['hikvision', 'dahua', 'imou', 'ezviz']
+
 export const MARCAS_DISPOSITIVOS = [
   {
     clave: 'hikvision',

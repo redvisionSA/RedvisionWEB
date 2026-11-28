@@ -7,7 +7,6 @@ import { enlaceConsulta } from '../tienda/whatsapp.js'
 import { useTienda } from '../tienda/TiendaContext.jsx'
 import { IconoEstrella } from '../tienda/Iconos.jsx'
 import { useResenas } from '../paginas/Pagina.jsx'
-import { PreHeader } from './Navbar.jsx'
 
 /* Pastillas de dato. En pantallas medianas y grandes flotan alrededor del
    lente, sobre las esquinas libres del rombo; en telefono pasan a una fila
@@ -24,7 +23,6 @@ function PruebaSocial() {
   const { resumen } = useTienda()
   return (
     <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-      <PreHeader compacto />
       {resenas?.puntaje && (
         <a
           href={resenas.perfil}

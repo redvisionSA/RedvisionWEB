@@ -20,7 +20,7 @@ export const EMPRESA = {
     whatsapp: 'https://wa.me/5491125316650',
   },
 
-  email: 'ecommerce2.redvision@gmail.com',
+  email: 'ecommerce@redvision.com.ar',
 
   direccion: {
     calle: 'Virrey Cevallos 784',

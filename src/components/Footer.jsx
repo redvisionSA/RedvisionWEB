@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { useSite } from '../context/SiteContext.jsx'
 import GlassPanel from './GlassPanel.jsx'
 import EMPRESA from '../datos/empresa.js'
-import SelloAmbassador from './SelloAmbassador.jsx'
 import { useTienda } from '../tienda/TiendaContext.jsx'
 import { enlaceCategoria } from '../tienda/categorias.js'
 
@@ -158,8 +157,7 @@ export default function Footer() {
               reemplaza al de una marca de referencia. El catalogo sigue siendo multimarca. */}
           <div className="lg:col-span-2">
             <h3 className="rv-eyebrow">Distinción</h3>
-            <SelloAmbassador compacto className="mt-5" />
-            <p className="rv-muted mt-4 text-xs leading-relaxed">
+            <p className="rv-muted mt-5 text-xs leading-relaxed">
               {EMPRESA.nombre} es Hik Tech Ambassador oficial de Hikvision. Comercializamos las principales marcas
               del mercado. Los nombres y logotipos citados pertenecen a sus respectivos titulares.
             </p>

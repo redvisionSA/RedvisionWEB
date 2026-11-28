@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useSite } from '../context/SiteContext.jsx'
 
 /* El video de fondo viene YA DESENFOCADO desde ffmpeg y a 854 px.
@@ -16,8 +17,11 @@ const RADIO_LENTE = 130 // px
 /**
  * VideoBackground
  * ----------------------------------------------------------------------
+ * Solo en el Hero de Inicio (28/11): fuera de Inicio no se carga, y en Inicio
+ * se desvanece al bajar del Hero; debajo queda el lienzo solido de marca
+ * (--rv-lienzo en index.css).
+ *
  * Capa 1 (z-index -30): el video institucional, fijo, en bucle, sin audio.
- *                       Cubre todo el viewport, no solo el Hero.
  * Capa 2 (z-index -20): velo (scrim) con backdrop-filter. Atenua y desatura
  *                       el video para que lea como fondo, nunca como contenido.
  * Capa 3 (z-index -10): vineta roja institucional + grano fino.
@@ -50,10 +54,39 @@ export default function VideoBackground({ onListo }) {
   const lensRef = useRef(null)
   const [reducedMotion, setReducedMotion] = useState(false)
   const [ahorroDatos] = useState(detectarAhorro)
+  const enInicio = useLocation().pathname === '/'
+  const [enHero, setEnHero] = useState(true)
 
-  /* El video arranca siempre de entrada, en paralelo con el robot 3D: ya no
-     hay una intro que le reserve el ancho de banda para despues. */
-  const reproducir = !ahorroDatos && !reducedMotion
+  /* El video arranca de entrada en Inicio, en paralelo con el robot 3D. */
+  const reproducir = enInicio && !ahorroDatos && !reducedMotion
+  const visible = enInicio && enHero
+
+  /* ¿Seguimos en el Hero? El Hero ocupa la primera pantalla: pasados tres
+     cuartos de ella, el video se desvanece y queda el lienzo solido. */
+  useEffect(() => {
+    if (!enInicio) return undefined
+    let frame = 0
+    const medir = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => setEnHero(window.scrollY < window.innerHeight * 0.75))
+    }
+    medir()
+    window.addEventListener('scroll', medir, { passive: true })
+    window.addEventListener('resize', medir, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', medir)
+      window.removeEventListener('resize', medir)
+    }
+  }, [enInicio])
+
+  /* Fuera de la vista, el video no gasta CPU ni bateria */
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !reproducir) return
+    if (visible && !document.hidden) video.play().catch(() => {})
+    else video.pause()
+  }, [visible, reproducir])
 
   /* Sin video que reproducir -ahorro de datos o reduced-motion- el poster ya
      cubre la pantalla: no hay nada que esperar. */
@@ -114,17 +147,17 @@ export default function VideoBackground({ onListo }) {
   useEffect(() => {
     const onVisibility = () => {
       const video = videoRef.current
-      if (!video || reducedMotion) return
+      if (!video || reducedMotion || !visible) return
       if (document.hidden) video.pause()
       else video.play().catch(() => {})
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [reducedMotion])
+  }, [reducedMotion, visible])
 
   /* Modo vigilancia: mueve el recorte circular siguiendo al cursor */
   useEffect(() => {
-    if (!lens || !canHover) return
+    if (!lens || !canHover || !visible) return
 
     let frame = 0
     const onMove = (event) => {
@@ -143,7 +176,7 @@ export default function VideoBackground({ onListo }) {
       cancelAnimationFrame(frame)
       window.removeEventListener('pointermove', onMove)
     }
-  }, [lens, canHover])
+  }, [lens, canHover, visible])
 
   /* Arranca la copia nitida al encender la lente */
   useEffect(() => {
@@ -153,7 +186,11 @@ export default function VideoBackground({ onListo }) {
   }, [lens])
 
   return (
-    <>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none"
+      style={{ opacity: visible ? 1 : 0, transition: 'opacity 600ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+    >
       {/* ---------- Capa 1: video ---------- */}
       <div className="pointer-events-none fixed inset-0 -z-30 overflow-hidden">
         {/* El poster cubre la pantalla desde el primer pintado; el video se
@@ -162,7 +199,7 @@ export default function VideoBackground({ onListo }) {
           ref={videoRef}
           className="h-full w-full object-cover"
           src={reproducir ? VIDEO_SRC : undefined}
-          poster={POSTER_SRC}
+          poster={enInicio ? POSTER_SRC : undefined}
           autoPlay
           loop
           muted
@@ -201,7 +238,7 @@ export default function VideoBackground({ onListo }) {
       <div aria-hidden="true" className="rv-grain pointer-events-none fixed inset-0 -z-10 opacity-[0.18] mix-blend-overlay" />
 
       {/* ---------- Capa 4: modo vigilancia (solo con cursor) ---------- */}
-      {lens && canHover && (
+      {lens && canHover && visible && (
         <div ref={lensRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[5]" style={{ clipPath: 'circle(0px at 50% 50%)' }}>
           <video
             ref={lensVideoRef}
@@ -231,6 +268,6 @@ export default function VideoBackground({ onListo }) {
           </div>
         </div>
       )}
-    </>
+    </div>
   )
 }

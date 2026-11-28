@@ -168,21 +168,28 @@
     --osd-plate: #17181c;
   }
 
+  /* Lienzo del sitio (28/11): el video de fondo vive solo en el Hero de
+     Inicio; el resto de la pagina va sobre un color solido de marca.
+       claro   blanco hueso #f4f1ea: calido, hace juego con el rojo #d61922
+               (4,9:1) y deja el negro de la tinta en 16,9:1
+       oscuro  negro #0c0c0e: no es negro puro, asi el vidrio y las sombras
+               se leen; el rojo #ff4d55 queda en 5,9:1 */
+  :root {
+    --rv-lienzo: #f4f1ea;
+  }
+  html.dark {
+    --rv-lienzo: #0c0c0e;
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
-    /* Lienzo de ultimo recurso: evita el destello blanco antes de que
-       cargue el video de fondo. */
-    background: #ffffff;
-  }
-
-  html.dark {
-    background: #000000;
+    background: var(--rv-lienzo);
   }
 
   body {
     @apply text-black antialiased dark:text-white;
-    background: transparent; /* el video vive detras, en VideoBackground */
+    background: transparent; /* el lienzo es el de html; el video del Hero, detras */
     font-family: theme('fontFamily.sans');
     transition: color 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -1000,7 +1007,7 @@
      velo sobre el video sube casi a opaco: el fondo deja de competir con el
      catalogo y la pagina se lee como superficie, no como vitrina. */
   html[data-zona='tienda'] {
-    --scrim: rgba(243, 243, 245, 0.94);
+    --scrim: rgba(244, 241, 234, 0.94);
     --scrim-blur: 14px;
   }
   html.dark[data-zona='tienda'] {

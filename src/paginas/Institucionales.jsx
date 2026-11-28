@@ -42,7 +42,7 @@ const rejilla = 'grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12'
 export function Empresa() {
   usePagina({
     titulo: 'La empresa',
-    descripcion: 'REDVISION: comercialización mayorista y minorista de seguridad electrónica, asesoramiento técnico y formación para instaladores.',
+    descripcion: 'REDVISION: empresa importadora de seguridad electrónica con amplia trayectoria en el mercado argentino. Venta mayorista y minorista, y una atención al cliente que es nuestro mayor diferencial.',
   })
   return (
     <Pagina>
@@ -54,7 +54,7 @@ export function Empresa() {
             Tecnología <span className="text-rv-red">sin límites</span>
           </>
         }
-        texto="Comercialización de equipamiento de seguridad electrónica, asesoramiento técnico y formación para instaladores."
+        texto="Importadores de artículos de seguridad y tecnología para la seguridad electrónica, con amplia trayectoria en el mercado argentino. Nuestro mayor diferencial: la atención al cliente."
       />
       <div className={rejilla}>
         <TileNosotros className="md:col-span-6 lg:col-span-7" />
