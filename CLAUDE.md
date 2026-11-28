@@ -85,7 +85,7 @@ dice este archivo manda:**
   fueran tecnologías del sitio (en lo institucional: «visión nocturna a color», «analítica de video»,
   «video HD por coaxil», nunca Full-Color, WizSense, HDCVI, DSS…). Las facetas técnicas del catálogo
   (`specs.js`) sí reconocen esos nombres porque describen productos.
-  **Dos versiones de la placa** (28/11): tema claro = placa dorada con letras negras y pastilla HIK
+  **Logo vectorial** (28/11): el sello es `public/marcas/hik-tech-ambassador-{oro,negro}.svg`, todo en trazos (sin texto, así el navegador no desalinea letras y formas); lo genera `scripts/logo_ambassador.py` con fontTools desde Montserrat 600/700 (OFL, `fonts.gstatic.com`) y `public/marcas/hikvision.svg`. **Dos versiones de la placa** (28/11): tema claro = placa dorada con letras negras y pastilla HIK
   plateada; tema oscuro = placa negra, «Ambassador» dorado, «TECH» plateado (`tono="oro"|"negro"` las
   fuerza). La segunda «a» es un objetivo con su palo recto a la derecha, del alto exacto del anillo.
   Alto mínimo 40 px (`compacto`; «TECH» ≥ 13 px): nunca achicarlo por debajo.

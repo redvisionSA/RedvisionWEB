@@ -1276,55 +1276,25 @@
 
 
 /* ------------------------------------------------------------------------
- * Sello HIK Tech Ambassador (src/components/SelloAmbassador.jsx).
- * Las dos versiones de la placa del programa:
- *   claro   placa dorada, letras negras, pastilla HIK plateada
- *   oscuro  placa negra, «Ambassador» dorado, «TECH» plateado, HIK dorada
- * Cada una con su fondo propio: se lee sobre cualquier página. Alto mínimo
- * pensado para que «TECH» nunca quede por debajo de ~13 px.
+ * Sello HIK Tech Ambassador (src/components/SelloAmbassador.jsx): logo vectorial en dos
+ * versiones, oro en tema claro y negro en tema oscuro. Cada una trae su placa,
+ * así se lee sobre cualquier fondo. Alto mínimo 40 px: nunca achicarlo.
  * ---------------------------------------------------------------------- */
 .hik-embajador {
-  --hik-pastilla: var(--g-plata);
-  --hik-letras: #17150f;
-  --hik-tech: #17150f;
-  --hik-amb: #17150f;
   display: inline-flex;
   align-items: center;
   height: 46px;
-  padding: 5px 13px 5px 10px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #b98f3c 0%, #f1d98c 38%, #d6b464 58%, #f5e3a4 78%, #c09748 100%);
-  border: 1px solid rgba(110, 80, 20, 0.55);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 248, 220, 0.6),
-    0 8px 20px -12px rgba(150, 110, 30, 0.75);
   flex-shrink: 0;
+  filter: drop-shadow(0 6px 12px rgba(150, 110, 30, 0.35));
 }
-.hik-embajador--negro,
-html.dark .hik-embajador:not(.hik-embajador--oro) {
-  --hik-pastilla: var(--g-oro);
-  --hik-letras: #17150f;
-  --hik-tech: var(--g-plata);
-  --hik-amb: var(--g-oro);
-  background: linear-gradient(180deg, #1c1c20 0%, #0a0a0c 100%);
-  border-color: rgba(214, 178, 74, 0.6);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 236, 170, 0.16),
-    0 8px 20px -12px rgba(214, 178, 74, 0.7);
-}
-.hik-embajador__svg {
+.hik-embajador img {
   display: block;
   height: 100%;
   width: auto;
-  overflow: visible;
-  /* Sin ajuste a la grilla de píxeles: si el navegador «acomoda» las letras y no
-     el anillo de la «a», según en qué fracción de píxel caiga la placa la «a»
-     se ve corrida respecto de la doble «s». Así letras y formas se mueven juntas. */
-  text-rendering: geometricPrecision;
-  shape-rendering: geometricPrecision;
 }
-.hik-embajador--compacto {
-  height: 40px;
-  padding: 4px 11px 4px 9px;
-  border-radius: 9px;
-}
+.hik-embajador__negro { display: none !important; }
+.hik-embajador--negro .hik-embajador__oro,
+html.dark .hik-embajador:not(.hik-embajador--oro) .hik-embajador__oro { display: none !important; }
+.hik-embajador--negro .hik-embajador__negro,
+html.dark .hik-embajador:not(.hik-embajador--oro) .hik-embajador__negro { display: block !important; }
+.hik-embajador--compacto { height: 40px; }
