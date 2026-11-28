@@ -32,8 +32,16 @@ const LETRAS_HIK =
 const ANCHO_INICIAL = 262
 const BASE_AMB = 78 // línea de base de «Ambassador»
 const CUERPO_AMB = 40 // tamaño de «Ambassador»
-const TRAZO = CUERPO_AMB * 0.12 // grosor del trazo de Montserrat Bold a este cuerpo
-const RADIO_EXT = CUERPO_AMB * 0.268 // alto x / 2: el anillo mide lo mismo que la «o»
+/* Medidas de Montserrat Bold, tomadas de la tinta real de sus letras (canvas,
+   measureText y barrido de píxeles, 28/11) y expresadas en cuerpos: el objetivo
+   tiene que alinear con la «o» y la «s» vecinas, no con la línea de base. */
+const O_ARRIBA = CUERPO_AMB * 0.546875 // la «o» sube 21,875 a cuerpo 40
+const O_ABAJO = CUERPO_AMB * 0.015625 // y baja 0,625 bajo la base (sobrepaso)
+const TRAZO = CUERPO_AMB * 0.1575 // grosor de la «o» (6,3 a cuerpo 40)
+const PALO = CUERPO_AMB * 0.1725 // ancho del palo de la «d» (6,9 a cuerpo 40)
+const ALTO_X = CUERPO_AMB * 0.53125 // palo plano: del alto x a la base, como la «d»
+const MARGEN_IZQ = CUERPO_AMB * 0.0325 // la tinta de la «o» arranca 1,3 después del origen
+const RADIO_EXT = (O_ARRIBA + O_ABAJO) / 2
 
 export default function SelloAmbassador({ empresa = 'REDVISION', className = '', compacto = false, tono = 'auto' }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
@@ -50,11 +58,12 @@ export default function SelloAmbassador({ empresa = 'REDVISION', className = '',
       if (!t) return
       try {
         const a = t.getExtentOfChar(3)
-        /* Anillo apoyado en la línea de base, del alto de la «o»; el palo va sobre
-           su trazo derecho y mide exactamente lo mismo que el anillo: simétrico. */
+        /* Anillo del alto exacto de la «o» (con su sobrepaso arriba y abajo), así
+           alinea con la doble «s»; el palo va a su derecha, plano, del alto x a la
+           base, como el palo de la «d». */
         const r = RADIO_EXT - TRAZO / 2
-        const cx = a.x + CUERPO_AMB * 0.045 + RADIO_EXT
-        setObjetivo({ cx, cy: BASE_AMB - RADIO_EXT, r })
+        const cx = a.x + MARGEN_IZQ + RADIO_EXT
+        setObjetivo({ cx, cy: BASE_AMB + O_ABAJO - RADIO_EXT, r })
         setAncho(Math.ceil(t.getBBox().width + 6))
         /* la pastilla arranca sobre la «m», como en la placa */
         setSangria(t.getExtentOfChar(1).x - 2)
@@ -89,13 +98,13 @@ export default function SelloAmbassador({ empresa = 'REDVISION', className = '',
           </linearGradient>
         </defs>
 
-        {/* línea 1: pastilla HIK + TECH, corrida a la derecha */}
+        {/* línea 1: pastilla HIK + TECH, corrida a la derecha; TECH centrada con la pastilla */}
         <g transform={`translate(${sangria} 0)`}>
           <rect x="0" y="4" width="78" height="32" rx="16" style={{ fill: 'var(--hik-pastilla)' }} />
           <svg x="9" y="7.5" width="60" height="25" viewBox="6.6 -0.6 49.4 21.17" preserveAspectRatio="xMidYMid meet">
             <path d={LETRAS_HIK} style={{ fill: 'var(--hik-letras)' }} />
           </svg>
-          <text x="83" y="35" fontFamily="Montserrat, system-ui, sans-serif" fontWeight="600" fontSize="36" letterSpacing="0.5" style={{ fill: 'var(--hik-tech)' }}>
+          <text x="83" y="32.7" fontFamily="Montserrat, system-ui, sans-serif" fontWeight="600" fontSize="36" letterSpacing="0.5" style={{ fill: 'var(--hik-tech)' }}>
             TECH
           </text>
         </g>
@@ -109,15 +118,15 @@ export default function SelloAmbassador({ empresa = 'REDVISION', className = '',
         {objetivo && (
           <g>
             <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r} strokeWidth={TRAZO} style={{ fill: 'none', stroke: 'var(--hik-amb)' }} />
-            <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r * 0.45} strokeWidth={TRAZO * 0.35} style={{ fill: 'none', stroke: 'var(--hik-amb)' }} />
-            <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r * 0.14} style={{ fill: 'var(--hik-amb)' }} />
+            <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r * 0.46} strokeWidth={TRAZO * 0.3} style={{ fill: 'none', stroke: 'var(--hik-amb)' }} />
+            <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r * 0.17} style={{ fill: 'var(--hik-amb)' }} />
             {/* el palo recto a la derecha (lo que hace que se lea «a» y no «o»):
                 sobre el trazo derecho del anillo y de su mismo alto, de borde a borde */}
             <rect
-              x={objetivo.cx + objetivo.r - TRAZO / 2}
-              y={objetivo.cy - RADIO_EXT}
-              width={TRAZO}
-              height={RADIO_EXT * 2}
+              x={objetivo.cx + RADIO_EXT + CUERPO_AMB * 0.0125 - PALO}
+              y={BASE_AMB - ALTO_X}
+              width={PALO}
+              height={ALTO_X}
               style={{ fill: 'var(--hik-amb)' }}
             />
           </g>
