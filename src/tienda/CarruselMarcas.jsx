@@ -11,6 +11,10 @@ import SelloAmbassador from '../components/SelloAmbassador.jsx'
  * quieta con `prefers-reduced-motion` (ahi se recorre con el dedo o el
  * teclado). Cada tarjeta lleva a los productos de esa marca.
  */
+/* Marcas del carrusel (28/11): Hikvision, Dahua, Imou y EZVIZ. TP-Link, Tenda y
+   Accesorios siguen en el catálogo, pero no en la cinta. */
+const EN_CARRUSEL = ['hikvision', 'dahua', 'imou', 'ezviz']
+
 function Tarjeta({ item, oculta }) {
   const { id, slug, n, marca } = item
   const comun = 'rv-solido rv-solido-hover group relative flex h-full w-[240px] shrink-0 flex-col overflow-hidden px-5 pb-5 pt-9 sm:w-[270px]'
@@ -54,13 +58,12 @@ export default function CarruselMarcas() {
   const { catalogo } = useTienda()
   const { marcas, productos } = catalogo.datos
   const items = [
-    ...MARCAS_DISPOSITIVOS.map((id) => {
+    ...MARCAS_DISPOSITIVOS.filter((id) => EN_CARRUSEL.includes(id.clave)).map((id) => {
       const enCatalogo = marcas.find((m) => m.identidad?.clave === id.clave)
       const slug = enCatalogo?.slug || id.clave
       const n = productos.filter((p) => p.marca?.identidad?.clave === id.clave).length
       return { clave: id.clave, id, slug, n, marca: enCatalogo || { slug, nombre: id.nombre, identidad: id } }
     }),
-    { clave: 'accesorios' },
   ]
 
   return (

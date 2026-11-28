@@ -67,7 +67,8 @@ export const MARCAS_DISPOSITIVOS = [
     clave: 'ezviz',
     nombre: 'EZVIZ',
     color: '#989A9C',
-    logo: null, // el logo vigente (abanico monocromo + EZVIZ en mayusculas) no esta en los archivos: va el nombre
+    logo: '/marcas/ezviz.svg',
+    proporcion: 86 / 22, // logo oficial, tomado del SVG de ezviz.com (28/11)
     oficial: false,
     patron: /ezviz/,
     texto: 'Cámaras Wi-Fi, timbres y seguridad inteligente para hogar y comercio.',
