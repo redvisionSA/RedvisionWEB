@@ -37,8 +37,8 @@ const CUERPO_AMB = 40 // tamaño de «Ambassador»
    tiene que alinear con la «o» y la «s» vecinas, no con la línea de base. */
 const O_ARRIBA = CUERPO_AMB * 0.546875 // la «o» sube 21,875 a cuerpo 40
 const O_ABAJO = CUERPO_AMB * 0.015625 // y baja 0,625 bajo la base (sobrepaso)
-const TRAZO = CUERPO_AMB * 0.1575 // grosor de la «o» (6,3 a cuerpo 40)
-const PALO = CUERPO_AMB * 0.1725 // ancho del palo de la «d» (6,9 a cuerpo 40)
+const TRAZO = CUERPO_AMB * 0.135 // peso visual de la «o»: 6,3 a los costados y 5,1 arriba y abajo -> 5,4 parejo
+const PALO = CUERPO_AMB * 0.15 // palo del mismo peso que el anillo (6 a cuerpo 40)
 const ALTO_X = CUERPO_AMB * 0.53125 // palo plano: del alto x a la base, como la «d»
 const MARGEN_IZQ = CUERPO_AMB * 0.0325 // la tinta de la «o» arranca 1,3 después del origen
 const RADIO_EXT = (O_ARRIBA + O_ABAJO) / 2
@@ -118,8 +118,8 @@ export default function SelloAmbassador({ empresa = 'REDVISION', className = '',
         {objetivo && (
           <g>
             <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r} strokeWidth={TRAZO} style={{ fill: 'none', stroke: 'var(--hik-amb)' }} />
-            <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r * 0.46} strokeWidth={TRAZO * 0.3} style={{ fill: 'none', stroke: 'var(--hik-amb)' }} />
-            <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r * 0.17} style={{ fill: 'var(--hik-amb)' }} />
+            <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r * 0.46} strokeWidth={TRAZO * 0.22} style={{ fill: 'none', stroke: 'var(--hik-amb)' }} />
+            <circle cx={objetivo.cx} cy={objetivo.cy} r={objetivo.r * 0.14} style={{ fill: 'var(--hik-amb)' }} />
             {/* el palo recto a la derecha (lo que hace que se lea «a» y no «o»):
                 sobre el trazo derecho del anillo y de su mismo alto, de borde a borde */}
             <rect
