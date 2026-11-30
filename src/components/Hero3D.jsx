@@ -172,9 +172,8 @@ export default function Hero3D({ onRobotListo }) {
             </h1>
 
             <p className="rv-muted text-onglass mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
-              Videovigilancia, control de accesos, alarmas, redes y energía de las principales marcas
-              del mercado, en un catálogo multimarca. Precios sin IVA a la vista, envío a todo el país y
-              asesoramiento técnico antes de comprar.
+              Las principales marcas, con stock propio y asesoramiento en cada compra. Envío a todo el
+              país.
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center">
