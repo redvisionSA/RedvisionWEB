@@ -4,7 +4,7 @@ const SITIO = 'REDVISION'
 /* El mismo valor que index.html; las paginas de cuenta lo cambian a noindex */
 const ROBOTS_BASE = 'index, follow, max-image-preview:large'
 const DESCRIPCION_BASE =
-  'Tienda de equipamiento de seguridad electrónica: videovigilancia, control de accesos, detección de intrusión, redes y energía. Precios a la vista, envíos a todo el país y asesoramiento técnico.'
+  'Importamos tecnología, vendemos soluciones: videovigilancia, control de accesos, detección de intrusión, redes y energía. Precios a la vista, envíos a todo el país y asesoramiento técnico.'
 
 function fijarMeta(nombre, valor, atributo = 'name') {
   let nodo = document.head.querySelector(`meta[${atributo}="${nombre}"]`)
@@ -19,7 +19,7 @@ function fijarMeta(nombre, valor, atributo = 'name') {
 /** Titulo, descripcion y canonica por ruta (SPA: lo leen navegadores y Google al renderizar). */
 export function usePagina({ titulo, descripcion, indexar = true } = {}) {
   useEffect(() => {
-    const tituloCompleto = titulo ? `${titulo} | ${SITIO}` : `${SITIO} | Tienda de seguridad electrónica`
+    const tituloCompleto = titulo ? `${titulo} | ${SITIO}` : `${SITIO} | Importamos tecnología, vendemos soluciones`
     document.title = tituloCompleto
     fijarMeta('robots', indexar ? ROBOTS_BASE : 'noindex, nofollow')
     fijarMeta('description', descripcion || DESCRIPCION_BASE)

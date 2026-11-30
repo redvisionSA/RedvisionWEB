@@ -20,7 +20,7 @@ export const EMPRESA = {
     whatsapp: 'https://wa.me/5491125316650',
   },
 
-  email: 'ecommerce@redvision.com.ar',
+  email: 'ventas@redvision.com.ar',
 
   direccion: {
     calle: 'Virrey Cevallos 784',
@@ -36,6 +36,17 @@ export const EMPRESA = {
     ficha:
       'https://www.google.com/maps/search/?api=1&query=REDVISION+Virrey+Cevallos+784+CABA',
   },
+
+  /* Sede con su barrio (30/11): REDVISION tiene una sola sede, en Monserrat. Nunca se muestra
+     la sede de la otra empresa como propia. */
+  locales: [
+    {
+      barrio: 'Monserrat',
+      calle: 'Virrey Cevallos 784',
+      codigoPostal: 'C1077',
+      ficha: 'https://www.google.com/maps/search/?api=1&query=Virrey+Cevallos+784+CABA',
+    },
+  ],
 
   horarios: [
     { dias: 'Lunes a viernes', horas: '09:00 a 18:00' },

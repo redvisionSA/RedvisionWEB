@@ -129,18 +129,18 @@ export default function TileCatalogo({ className = '' }) {
       <header className="mb-6">
         <p className="rv-eyebrow mb-2">Comercialización</p>
         <h2 className="text-onglass font-display text-2xl font-bold sm:text-3xl">
-          Seis líneas de producto, <span className="text-rv-red">un único proveedor</span>
+          Seis categorías, <span className="text-rv-red">un único proveedor</span>
         </h2>
         <p className="rv-muted mt-3 max-w-2xl text-sm leading-relaxed">
-          Abastecemos a instaladores, empresas e integradores con equipamiento de seguridad
-          electrónica de las principales marcas del mercado. Cadena de suministro oficial, garantía
+          Abastecemos a instaladores, empresas e integradores con tecnología de las principales
+          marcas del mercado, y con la solución completa para cada obra. Cadena de suministro oficial, garantía
           de fábrica y asesoramiento técnico previo a cada operación.
         </p>
       </header>
 
       <div className="grid flex-1 gap-6 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         {/* Selector */}
-        <ul role="tablist" aria-label="Líneas de producto de REDVISION" className="flex flex-col gap-1.5">
+        <ul role="tablist" aria-label="Categorías de REDVISION" className="flex flex-col gap-1.5">
           {LINEAS_CATALOGO.map((item) => {
             const esActivo = item.id === activo
             return (

@@ -42,7 +42,7 @@ const rejilla = 'grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12'
 export function Empresa() {
   usePagina({
     titulo: 'La empresa',
-    descripcion: 'REDVISION: empresa importadora de seguridad electrónica con amplia trayectoria en el mercado argentino. Venta mayorista y minorista, y una atención al cliente que es nuestro mayor diferencial.',
+    descripcion: 'REDVISION: importamos tecnología, vendemos soluciones. Empresa importadora con amplia trayectoria en el mercado argentino. Venta mayorista y minorista, y una atención al cliente que es nuestro mayor diferencial.',
   })
   return (
     <Pagina>
@@ -54,7 +54,7 @@ export function Empresa() {
             Tecnología <span className="text-rv-red">sin límites</span>
           </>
         }
-        texto="Importadores de artículos de seguridad y tecnología para la seguridad electrónica, con amplia trayectoria en el mercado argentino. Nuestro mayor diferencial: la atención al cliente."
+        texto="Importamos tecnología, vendemos soluciones: con amplia trayectoria en el mercado argentino, armamos la solución que cada cliente necesita. Nuestro mayor diferencial: la atención al cliente."
       />
       <div className={rejilla}>
         <TileNosotros className="md:col-span-6 lg:col-span-7" />
@@ -80,7 +80,7 @@ export function Empresa() {
 export function TecnologiaPagina() {
   usePagina({
     titulo: 'Tecnología',
-    descripcion: 'Tecnologías de seguridad electrónica: visión nocturna a color, analítica de video, disuasión activa, video HD por coaxil y gestión centralizada. Catálogo multimarca.',
+    descripcion: 'Tecnologías de seguridad electrónica: visión nocturna a color, analítica de video, disuasión activa, coaxil y gestión centralizada. Catálogo multimarca.',
   })
   return (
     <Pagina>

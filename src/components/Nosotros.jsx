@@ -67,7 +67,7 @@ function useEnVista(margen = '-15%') {
    Las dos ultimas se cuentan de las teselas que las muestran. */
 const DIVISIONES = [
   { valor: 3, sufijo: '', etiqueta: 'Áreas de actividad' },
-  { valor: LINEAS_CATALOGO.length, sufijo: '', etiqueta: 'Líneas de producto' },
+  { valor: LINEAS_CATALOGO.length, sufijo: '', etiqueta: 'Categorías' },
   { valor: TECNOLOGIAS.length, sufijo: '', etiqueta: 'Tecnologías destacadas' },
 ]
 
@@ -231,15 +231,16 @@ export function TileNosotros({ className = '' }) {
     <GlassPanel className={`flex flex-col p-6 sm:p-8 ${className}`}>
       <p className="rv-eyebrow mb-2">La empresa</p>
       <h2 className="text-onglass font-display text-2xl font-bold sm:text-3xl">
-        Importadores de seguridad electrónica, <span className="text-rv-red">con la atención como diferencia</span>
+        Importamos tecnología, <span className="text-rv-red">vendemos soluciones</span>
       </h2>
 
       <p className="rv-muted mt-4 max-w-2xl text-sm leading-relaxed">
-        REDVISION es una empresa importadora de artículos de seguridad y tecnología para la
-        seguridad electrónica, con amplia trayectoria en el mercado argentino. Nuestro mayor
-        diferencial es la calidad de la atención al cliente: cada consulta la responde una persona
-        que conoce el producto, antes, durante y después de la compra. Contamos con departamento
-        técnico propio, y nuestros comienzos en la instalación definen cómo asesoramos.
+        REDVISION es una empresa importadora de tecnología con amplia trayectoria en el mercado
+        argentino. No vendemos solo equipos: a partir de lo que importamos armamos la solución que
+        cada cliente necesita. Nuestro mayor diferencial es la calidad de la atención al cliente:
+        cada consulta la responde una persona que conoce el producto, antes, durante y después de
+        la compra. Contamos con departamento técnico propio, y nuestros comienzos en la instalación
+        definen cómo asesoramos.
       </p>
 
       <ul className="mt-7 flex flex-col gap-2">

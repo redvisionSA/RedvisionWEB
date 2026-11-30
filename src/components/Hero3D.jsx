@@ -159,16 +159,16 @@ export default function Hero3D({ onRobotListo }) {
           <div className="animate-rv-rise lg:col-span-7 lg:pt-4 xl:col-span-6">
             <span className="rv-chip mb-5 text-rv-red sm:mb-6">
               <span className="h-1.5 w-1.5 animate-rv-breathe rounded-full bg-rv-red" aria-hidden="true" />
-              <span className="hidden xs:inline">Tienda de seguridad electrónica · Mayorista y minorista</span>
-              <span className="xs:hidden">Tienda de seguridad</span>
+              <span className="hidden xs:inline">Tienda de tecnología · Mayorista y minorista</span>
+              <span className="xs:hidden">Tienda de tecnología</span>
             </span>
 
             <h1 className="text-onglass font-display text-[clamp(2.2rem,7.4vw,4.6rem)] font-bold leading-[0.95]">
-              Todo el equipamiento
+              Importamos
               <br />
-              <span className="inline-block text-rv-red">de seguridad</span>
+              <span className="inline-block text-rv-red">tecnología,</span>
               <br />
-              <span className="font-light">en un solo proveedor</span>
+              <span className="font-light">vendemos soluciones</span>
             </h1>
 
             <p className="rv-muted text-onglass mt-5 max-w-xl text-base leading-relaxed sm:text-lg">

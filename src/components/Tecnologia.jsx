@@ -406,7 +406,7 @@ export const LINEAS = [
   },
   {
     id: 'coaxil',
-    marca: 'Video HD por coaxil',
+    marca: 'Coaxil',
     titulo: 'Migración sobre el cableado existente',
     texto:
       'Alta definición sobre el cableado coaxial existente, con detección de movimiento inteligente para descartar falsas alarmas. Es la vía de actualización para instalaciones analógicas donde la obra civil resulta inviable.',

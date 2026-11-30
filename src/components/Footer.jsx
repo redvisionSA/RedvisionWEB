@@ -63,7 +63,7 @@ const REDES = [
 const CONTACTO = [
   { titulo: 'Ventas', valor: EMPRESA.telefono.display, href: `tel:${EMPRESA.telefono.tel}` },
   { titulo: 'Correo', valor: EMPRESA.email, href: `mailto:${EMPRESA.email}` },
-  { titulo: 'Local', valor: EMPRESA.direccion.completa, href: EMPRESA.direccion.ficha },
+  ...EMPRESA.locales.map((l) => ({ titulo: `Sede ${l.barrio}`, valor: `${l.calle}, ${l.codigoPostal} CABA`, href: l.ficha })),
 ]
 
 export default function Footer() {
@@ -91,9 +91,8 @@ export default function Footer() {
               decoding="async"
             />
             <p className="rv-muted mt-5 max-w-sm text-sm leading-relaxed">
-              Comercialización de equipamiento de seguridad electrónica en Argentina, con catálogo
-              multimarca de las principales marcas del mercado. Asesoramiento técnico y formación para
-              instaladores.
+              Importamos tecnología, vendemos soluciones: catálogo multimarca de las principales marcas
+              del mercado, asesoramiento técnico y formación para instaladores.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
