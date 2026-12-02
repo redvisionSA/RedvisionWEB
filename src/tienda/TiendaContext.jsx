@@ -154,12 +154,13 @@ export function TiendaProvider({ children }) {
     const netoC = desglose ? conPrecio.reduce((s, l) => s + aCentavos(l.subtotalSinIva), 0) : null
     return {
       unidades,
+      moneda: catalogo.datos.moneda,
       subtotal: totalC / 100,
       subtotalSinIva: netoC === null ? null : netoC / 100,
       iva: netoC === null ? null : (totalC - netoC) / 100,
       hayAConfirmar: lineas.some((l) => l.subtotal === null),
     }
-  }, [carrito, lineas])
+  }, [carrito, lineas, catalogo.datos.moneda])
 
   const valor = useMemo(
     () => ({

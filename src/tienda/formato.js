@@ -12,9 +12,20 @@ const ARS_CENTAVOS = new Intl.NumberFormat('es-AR', {
   maximumFractionDigits: 2,
 })
 
-/** Precio para mostrar. El calculo real lo hace siempre el servidor. */
-export function formatoPrecio(valor) {
+/* Dolares: siempre a centavos, con el simbolo del rubro ("U$D 1.234,56") */
+const USD_CENTAVOS = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const SIMBOLO_USD = 'U$D\u00a0'
+
+/**
+ * Precio para mostrar. El calculo real lo hace siempre el servidor.
+ *
+ * `moneda` es la del catalogo (`catalogo.datos.moneda`): 'USD' desde el 02/12
+ * (todo lo que no es MercadoLibre se vende en dolares + IVA al cambio del dia)
+ * o 'ARS' si el ERP todavia no manda los precios en dolares (como antes).
+ */
+export function formatoPrecio(valor, moneda = 'ARS') {
   if (valor === null || valor === undefined || Number.isNaN(valor)) return null
+  if (moneda === 'USD') return `${SIMBOLO_USD}${USD_CENTAVOS.format(valor)}`
   return Number.isInteger(valor) ? ARS_ENTERO.format(valor) : ARS_CENTAVOS.format(valor)
 }
 
@@ -49,16 +60,17 @@ export const aCentavos = (valor) => Math.round(valor * 100)
  * { texto, entero, centavos }. `texto` es el precio completo, para lectores
  * de pantalla. null sin valor.
  */
-export function partesPrecio(valor) {
-  const texto = formatoPrecio(valor)
+export function partesPrecio(valor, moneda = 'ARS') {
+  const texto = formatoPrecio(valor, moneda)
   if (!texto) return null
-  if (Number.isInteger(valor)) return { texto, entero: texto, centavos: null }
-  const partes = ARS_CENTAVOS.formatToParts(valor)
+  const usd = moneda === 'USD'
+  if (!usd && Number.isInteger(valor)) return { texto, entero: texto, centavos: null }
+  const partes = (usd ? USD_CENTAVOS : ARS_CENTAVOS).formatToParts(valor)
   const i = partes.findIndex((x) => x.type === 'decimal')
   if (i < 0) return { texto, entero: texto, centavos: null }
   return {
     texto,
-    entero: partes.slice(0, i).map((x) => x.value).join(''),
+    entero: `${usd ? SIMBOLO_USD : ''}${partes.slice(0, i).map((x) => x.value).join('')}`,
     centavos: partes.slice(i + 1).map((x) => x.value).join(''),
   }
 }

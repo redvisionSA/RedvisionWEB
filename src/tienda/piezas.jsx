@@ -32,12 +32,15 @@ const CIFRA = {
 }
 
 export function Precio({ producto, valor, sinIva = null, canal = null, className = '', tamano = 'md', grande = false, alinear = 'inicio' }) {
+  /* Moneda del catalogo (U$D desde el 02/12; pesos con un ERP viejo) */
+  const { catalogo } = useTienda()
+  const moneda = catalogo.datos.moneda
   const conIva = producto ? producto.precio : valor
   const neto = producto ? producto.precioSinIva : sinIva
   const lista = producto ? producto.canal : canal
   const t = grande ? 'lg' : CIFRA[tamano] ? tamano : 'md'
   const fin = alinear === 'fin'
-  const visible = partesPrecio(neto ?? conIva)
+  const visible = partesPrecio(neto ?? conIva, moneda)
   const etiquetaLista = lista ? (
     <span className={`block font-display font-semibold uppercase tracking-wide text-black/60 dark:text-white/65 ${t === 'lg' ? 'mt-1 text-xs' : 'text-[10px]'}`}>Precio {lista}</span>
   ) : null
@@ -83,6 +86,7 @@ export function Precio({ producto, valor, sinIva = null, canal = null, className
  */
 export function ResumenIva({ resumen, filas = null, etiquetaTotal = 'Total con IVA', grande = false, productos = null }) {
   const desglose = resumen.subtotalSinIva !== null
+  const precio = (valor) => formatoPrecio(valor || 0, resumen.moneda)
   const fila = (dt, dd, clave) => (
     <div key={clave} className="flex items-baseline justify-between gap-3">
       <dt className="rv-muted">{dt}</dt>
@@ -93,15 +97,15 @@ export function ResumenIva({ resumen, filas = null, etiquetaTotal = 'Total con I
     <div>
       {(desglose || filas || productos) && (
         <dl className="mb-3 space-y-1.5 text-sm">
-          {desglose && fila(productos ? `Subtotal sin IVA (${productos})` : 'Subtotal sin IVA', formatoPrecio(resumen.subtotalSinIva) || '$ 0', 'neto')}
-          {desglose && fila('IVA', formatoPrecio(resumen.iva) || '$ 0', 'iva')}
-          {!desglose && productos && fila(`Productos (${productos})`, formatoPrecio(resumen.subtotal) || '$ 0', 'productos')}
+          {desglose && fila(productos ? `Subtotal sin IVA (${productos})` : 'Subtotal sin IVA', precio(resumen.subtotalSinIva), 'neto')}
+          {desglose && fila('IVA', precio(resumen.iva), 'iva')}
+          {!desglose && productos && fila(`Productos (${productos})`, precio(resumen.subtotal), 'productos')}
           {filas}
         </dl>
       )}
       <div className={`flex items-baseline justify-between gap-3 ${desglose || filas || productos ? 'border-t rv-hairline pt-3' : ''}`}>
         <span className="min-w-0 font-semibold text-black dark:text-white">{etiquetaTotal}</span>
-        <span className={`num shrink-0 font-display font-bold text-black dark:text-white ${grande ? 'text-2xl min-[400px]:text-3xl' : 'text-2xl'}`}>{formatoPrecio(resumen.subtotal) || '$ 0'}</span>
+        <span className={`num shrink-0 font-display font-bold text-black dark:text-white ${grande ? 'text-2xl min-[400px]:text-3xl' : 'text-2xl'}`}>{precio(resumen.subtotal)}</span>
       </div>
     </div>
   )

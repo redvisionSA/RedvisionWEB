@@ -129,6 +129,7 @@ export default function CarritoDrawer() {
             <ResumenIva resumen={resumen} />
             <p className="rv-muted mb-3 mt-1 text-xs">
               {resumen.subtotalSinIva === null ? 'IVA incluido. ' : ''}
+              {resumen.moneda === 'USD' ? 'En dólares; en pesos, al cambio del día. ' : ''}
               {resumen.hayAConfirmar ? 'Hay productos con precio a confirmar. ' : ''}El envío se cotiza al confirmar.
             </p>
             <Link to="/carrito" className="rv-btn-primary w-full">

@@ -13,7 +13,7 @@ export function mensajeProducto(producto) {
 }
 
 /** Pedido como texto: sirve de respaldo si el envio por correo falla. */
-export function mensajePedido({ numero, lineas, cliente, lista }) {
+export function mensajePedido({ numero, lineas, cliente, lista, moneda = 'ARS' }) {
   const filas = lineas
     .filter((l) => l.producto)
     .map((l) => {
@@ -22,8 +22,8 @@ export function mensajePedido({ numero, lineas, cliente, lista }) {
         l.subtotal === null
           ? ' — precio a confirmar'
           : l.subtotalSinIva !== null && l.subtotalSinIva !== undefined
-            ? ` — ${formatoPrecio(l.subtotalSinIva)} + IVA`
-            : ` — ${formatoPrecio(l.subtotal)} IVA incluido`
+            ? ` — ${formatoPrecio(l.subtotalSinIva, moneda)} + IVA`
+            : ` — ${formatoPrecio(l.subtotal, moneda)} IVA incluido`
       return `• ${l.cantidad} x ${l.producto.nombre}${l.producto.sku ? ` [${l.producto.sku}]` : ''}${precio}`
     })
   return [

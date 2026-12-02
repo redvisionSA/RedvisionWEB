@@ -132,6 +132,17 @@ siguientes.
   `netPrice` (ERP viejo, caché) el producto muestra su precio con IVA y la lectura «IVA incluido», y el
   resumen del carrito solo el total con IVA. `demo.js` simula `netPrice` (21 % y 10,5 %; la caja estanca
   `demo-18` sin él, para probar el respaldo).
+- **En dólares + IVA (02/12/2026, decisión del dueño: todo lo que no es MercadoLibre se vende en U$D + IVA
+  al cambio del día).** El ERP manda `usdSell` y `priceUsd`/`netPriceUsd` (catálogo, combos y
+  `me/prices`; `docs/CATALOGO_API.md` «Moneda»). La moneda se decide **por catálogo** (`monedaDe`, igual
+  en `catalogo.js` y `api/pedido.js`) y queda en `catalogo.datos.moneda`; `precio`/`precioSinIva` se
+  llenan con los campos de esa moneda, así que todo lo de arriba (sin IVA «+ IVA», `ResumenIva`,
+  respaldo «IVA incluido») sigue igual, en «U$D 1.234,56». **`formatoPrecio(valor, moneda)` y
+  `partesPrecio(valor, moneda)` siempre con la moneda del catálogo**; `Precio` y `ResumenIva` la toman
+  solos. Ficha y carrito suman «En pesos, al cambio del día (hoy U$D 1 = $ X)» con `usdSell`; el correo
+  del pedido, en U$D con esa línea. La lista de un cliente con sesión se lee en la misma moneda (nunca
+  se mezclan). **Un ERP sin esos campos deja todo en pesos, como antes.** `demo.js` no trae dólares
+  (prueba el respaldo).
 
 - Rutas (`react-router-dom` 6, `BrowserRouter`; `vercel.json` reescribe todo lo que no es `api/` ni
   archivo a `index.html`): `/` tienda + resumen institucional · `/productos` y `/productos/:categoria`

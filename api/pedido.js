@@ -10,6 +10,13 @@
  * Si el catalogo no responde, el pedido igual se registra con "precio a
  * confirmar": no se pierde una venta por una caida momentanea.
  *
+ * MONEDA (02/12/2026): todo lo que no es MercadoLibre se vende en dolares + IVA
+ * al cambio del dia. Si el catalogo del ERP trae `usdSell`/`priceUsd`, el
+ * pedido se valoriza en U$D (`priceUsd` con IVA, `netPriceUsd` sin IVA, tambien
+ * los de la lista del cliente con sesion) y el correo lleva el dolar del dia
+ * como referencia. Un ERP viejo, sin esos campos: en pesos, como antes. Misma
+ * regla que src/tienda/catalogo.js (monedaDe): nunca se mezclan monedas.
+ *
  * Corre en Cloudflare Pages (functions/api/pedido.js la adapta; produccion)
  * y en Vercel. Las variables se leen en cada pedido: en Cloudflare llegan en
  * `req.env`, en Vercel en `process.env`.
@@ -74,8 +81,27 @@ function aCentavos(precio) {
   return centavos > 0 ? centavos : null
 }
 
-function formatoCentavos(c) {
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(c / 100)
+const ARS = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' })
+const USD = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+function formatoCentavos(c, moneda = 'ARS') {
+  return moneda === 'USD' ? `U$D ${USD.format(c / 100)}` : ARS.format(c / 100)
+}
+
+/* Misma regla que la tienda (src/tienda/catalogo.js): la moneda es la del catalogo entero */
+function monedaDe(json) {
+  if (json && json.usdSell !== undefined) return 'USD'
+  return [...(json?.products || []), ...(json?.combos || [])].some((p) => p && p.priceUsd !== undefined) ? 'USD' : 'ARS'
+}
+
+/* Campos del ERP de cada moneda: [con IVA, sin IVA] */
+const CAMPOS = { USD: ['priceUsd', 'netPriceUsd'], ARS: ['price', 'netPrice'] }
+
+/* Dolar vendedor del dia que informa el ERP ("1450.5"), solo de referencia */
+function cotizacionDe(valor) {
+  if (valor === null || valor === undefined || valor === '') return null
+  const n = Number(valor)
+  return Number.isFinite(n) && n > 0 ? n : null
 }
 
 function numeroPedido() {
@@ -95,9 +121,14 @@ async function leerCatalogo(url) {
     clearTimeout(corte)
     if (!r.ok) throw new Error(`HTTP ${r.status}`)
     const json = await r.json()
+    const moneda = monedaDe(json)
     /* Combos de ML aprobados en el ERP (`combos`, 17/11): mismo id en el carrito,
        precio calculado por el ERP con sus componentes. */
-    return new Map([...(json.products || []), ...(json.combos || []).map((c) => ({ ...c, esCombo: true }))].map((p) => [String(p.id), p]))
+    return {
+      productos: new Map([...(json.products || []), ...(json.combos || []).map((c) => ({ ...c, esCombo: true }))].map((p) => [String(p.id), p])),
+      moneda,
+      cotizacion: moneda === 'USD' ? cotizacionDe(json.usdSell) : null,
+    }
   } catch (error) {
     console.error('[api/pedido] Catálogo no disponible, el pedido sigue con precio a confirmar:', error.message)
     return null
@@ -211,12 +242,17 @@ export default async function handler(req, res) {
   const [catalogo, sesion] = await Promise.all([leerCatalogo(catalogoUrl), leerCuenta(cuentasUrl, req.headers?.authorization)])
   /* Lista del cliente: su precio o, si no lo tiene en su lista, a confirmar (como lo vio) */
   const precios = sesion?.precios || null
+  /* Moneda del catalogo publico (sin catalogo no hay precios: solo rotula). La
+     lista del cliente se lee en la misma moneda, como en la tienda. */
+  const moneda = catalogo?.moneda || 'USD'
+  const [campoConIva, campoSinIva] = CAMPOS[moneda]
+  const fmt = (c) => formatoCentavos(c, moneda)
   const lineas = limpios.map((i) => {
-    const p = catalogo?.get(i.id)
+    const p = catalogo?.productos.get(i.id)
     const fuente = precios ? precios.get(i.id) : p
-    const unitario = fuente ? aCentavos(fuente.price) : null
-    /* Sin IVA del ERP (`netPrice`), solo informativo para ventas: se cobra con IVA */
-    const neto = unitario !== null ? aCentavos(fuente.netPrice) : null
+    const unitario = fuente ? aCentavos(fuente[campoConIva]) : null
+    /* Sin IVA del ERP, solo informativo para ventas: se cobra con IVA */
+    const neto = unitario !== null ? aCentavos(fuente[campoSinIva]) : null
     return {
       cantidad: i.cantidad,
       nombre: p?.name || `Producto ${i.id}`,
@@ -236,7 +272,14 @@ export default async function handler(req, res) {
   /* Linea sin IVA del correo: solo si todos los productos con precio la traen */
   const conPrecio = lineas.filter((l) => l.subtotal !== null)
   const netoCentavos = conPrecio.length && conPrecio.every((l) => l.subtotalNeto !== null) ? conPrecio.reduce((s, l) => s + l.subtotalNeto, 0) : null
-  const lineaSinIva = netoCentavos !== null ? `Subtotal sin IVA: ${formatoCentavos(netoCentavos)} · IVA: ${formatoCentavos(totalCentavos - netoCentavos)}` : null
+  const lineaSinIva = netoCentavos !== null ? `Subtotal sin IVA: ${fmt(netoCentavos)} · IVA: ${fmt(totalCentavos - netoCentavos)}` : null
+  /* En dolares: el dolar del dia que informa el ERP, de referencia para cobrar en pesos */
+  const lineaCambio =
+    moneda === 'USD'
+      ? catalogo?.cotizacion
+        ? `Precios en dólares. Al cambio del día: U$D 1 = ${formatoCentavos(Math.round(catalogo.cotizacion * 100), 'ARS')} (dólar vendedor que informa el ERP al recibir el pedido).`
+        : 'Precios en dólares; en pesos, al cambio del día del pago.'
+      : null
 
   const numero = numeroPedido()
   const asunto = `Pedido web ${numero} — ${cliente.nombre}`
@@ -250,8 +293,8 @@ export default async function handler(req, res) {
       (l) => `<tr>
         <td style="padding:8px;border-bottom:1px solid #eee;font-size:14px;">${l.cantidad}</td>
         <td style="padding:8px;border-bottom:1px solid #eee;font-size:14px;">${escaparHtml(l.nombre)}${l.sku ? `<br><span style="color:#888;font-size:12px;">${escaparHtml(l.sku)}</span>` : ''}${l.componentes ? `<br><span style="color:#888;font-size:12px;">Combo: ${escaparHtml(l.componentes)}</span>` : ''}${l.publicado === false ? '<br><b style="color:#D61922;font-size:12px;">No figura en el catálogo actual</b>' : ''}</td>
-        <td style="padding:8px;border-bottom:1px solid #eee;font-size:14px;text-align:right;white-space:nowrap;">${l.unitario !== null ? formatoCentavos(l.unitario) : 'A confirmar'}</td>
-        <td style="padding:8px;border-bottom:1px solid #eee;font-size:14px;text-align:right;white-space:nowrap;">${l.subtotal !== null ? formatoCentavos(l.subtotal) : 'A confirmar'}</td>
+        <td style="padding:8px;border-bottom:1px solid #eee;font-size:14px;text-align:right;white-space:nowrap;">${l.unitario !== null ? fmt(l.unitario) : 'A confirmar'}</td>
+        <td style="padding:8px;border-bottom:1px solid #eee;font-size:14px;text-align:right;white-space:nowrap;">${l.subtotal !== null ? fmt(l.subtotal) : 'A confirmar'}</td>
       </tr>`
     )
     .join('')
@@ -293,7 +336,8 @@ export default async function handler(req, res) {
       <tbody>${filasProductos}</tbody>
     </table>
     ${lineaSinIva ? `<p style="font-size:13px;color:#666;text-align:right;margin:0 0 4px;">${escaparHtml(lineaSinIva)}</p>` : ''}
-    <p style="font-size:16px;text-align:right;margin:0 0 20px;"><b>Total ${todosConPrecio ? '' : 'parcial '}con IVA: ${formatoCentavos(totalCentavos)}</b></p>
+    <p style="font-size:16px;text-align:right;margin:0 0 ${lineaCambio ? '4px' : '20px'};"><b>Total ${todosConPrecio ? '' : 'parcial '}con IVA: ${fmt(totalCentavos)}</b></p>
+    ${lineaCambio ? `<p style="font-size:13px;color:#666;text-align:right;margin:0 0 20px;">${escaparHtml(lineaCambio)}</p>` : ''}
     <table style="width:100%;border-collapse:collapse;">
       ${datos
         .map(
@@ -308,10 +352,11 @@ export default async function handler(req, res) {
     asunto,
     '',
     ...lineas.map(
-      (l) => `${l.cantidad} x ${l.nombre}${l.sku ? ` [${l.sku}]` : ''}${l.componentes ? ` (combo: ${l.componentes})` : ''} — ${l.subtotal !== null ? formatoCentavos(l.subtotal) : 'a confirmar'}`
+      (l) => `${l.cantidad} x ${l.nombre}${l.sku ? ` [${l.sku}]` : ''}${l.componentes ? ` (combo: ${l.componentes})` : ''} — ${l.subtotal !== null ? fmt(l.subtotal) : 'a confirmar'}`
     ),
     ...(lineaSinIva ? [lineaSinIva] : []),
-    `Total ${todosConPrecio ? '' : 'parcial '}con IVA: ${formatoCentavos(totalCentavos)}`,
+    `Total ${todosConPrecio ? '' : 'parcial '}con IVA: ${fmt(totalCentavos)}`,
+    ...(lineaCambio ? [lineaCambio] : []),
     '',
     ...datos.map(([k, v]) => `${k}: ${v}`),
   ].join('\n')
@@ -343,5 +388,6 @@ export default async function handler(req, res) {
     }).catch((error) => console.error('[api/pedido] Copia al cliente no enviada:', error.message))
   }
 
-  return res.status(200).json({ ok: true, numero, total: todosConPrecio ? totalCentavos / 100 : null })
+  /* total = con IVA, en `moneda` (la confirmacion del carrito lo muestra tal cual) */
+  return res.status(200).json({ ok: true, numero, moneda, total: todosConPrecio ? totalCentavos / 100 : null })
 }

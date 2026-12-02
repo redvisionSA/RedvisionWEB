@@ -84,7 +84,7 @@ function Confirmacion({ pedido }) {
         </p>
         {pedido.total !== null && (
           <p className="mt-4 text-sm text-black/80 dark:text-white/85">
-            Total estimado: <strong className="num font-display text-lg">{formatoPrecio(pedido.total)}</strong> con IVA
+            Total estimado: <strong className="num font-display text-lg">{formatoPrecio(pedido.total, pedido.moneda)}</strong> con IVA
           </p>
         )}
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
@@ -151,7 +151,7 @@ export default function Carrito() {
     }
     const textoEntrega =
       entrega === 'envio' ? `Envío a ${d.direccion}, ${d.localidad}, ${d.provincia} (${d.cp})` : 'Retiro en el local'
-    const respaldo = mensajePedido({ lineas: validas, cliente: { nombre: d.nombre, entrega: textoEntrega }, lista: canal?.etiqueta })
+    const respaldo = mensajePedido({ lineas: validas, cliente: { nombre: d.nombre, entrega: textoEntrega }, lista: canal?.etiqueta, moneda: resumen.moneda })
 
     registrarEvento('pedido', validas.map((l) => l.id))
     setErrorEnvio('')
@@ -170,8 +170,16 @@ export default function Carrito() {
       if (!respuesta.ok || !r.ok) throw new Error(r.error || 'No se pudo registrar el pedido.')
       setPedido({
         numero: r.numero,
+        /* Importe y moneda del servidor (api/pedido.js), nunca los de esta pantalla */
+        moneda: r.moneda === 'USD' ? 'USD' : 'ARS',
         total: typeof r.total === 'number' ? r.total : null,
-        mensaje: mensajePedido({ numero: r.numero, lineas: validas, cliente: { nombre: d.nombre, entrega: textoEntrega }, lista: canal?.etiqueta }),
+        mensaje: mensajePedido({
+          numero: r.numero,
+          lineas: validas,
+          cliente: { nombre: d.nombre, entrega: textoEntrega },
+          lista: canal?.etiqueta,
+          moneda: resumen.moneda,
+        }),
       })
       vaciar()
       window.scrollTo({ top: 0 })
@@ -339,6 +347,11 @@ export default function Carrito() {
               <p className="rv-muted mt-1 text-xs">
                 {canal ? `Precios de su lista ${canal.etiqueta}. ` : ''}
                 {resumen.subtotalSinIva === null ? 'IVA incluido.' : 'Es lo que se paga: incluye el IVA de cada producto.'}
+                {resumen.moneda === 'USD'
+                  ? catalogo.datos.cotizacion
+                    ? ` En dólares; en pesos, al cambio del día (hoy U$D 1 = ${formatoPrecio(catalogo.datos.cotizacion, 'ARS')}).`
+                    : ' En dólares; en pesos, al cambio del día.'
+                  : ''}
                 {resumen.hayAConfirmar ? ' Incluye productos con precio a confirmar.' : ''}
               </p>
 

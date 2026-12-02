@@ -27,8 +27,9 @@ const ESQUEMA_DISPONIBILIDAD = {
   sin_stock: 'https://schema.org/OutOfStock',
 }
 
-/* Datos estructurados de producto para buscadores (solo con datos reales del ERP) */
-function useEsquemaProducto(producto) {
+/* Datos estructurados de producto para buscadores (solo con datos reales del ERP).
+   El precio de la oferta es el final con IVA, en la moneda del catalogo. */
+function useEsquemaProducto(producto, moneda) {
   useEffect(() => {
     if (!producto) return undefined
     const nodo = document.createElement('script')
@@ -47,8 +48,8 @@ function useEsquemaProducto(producto) {
         producto.precio !== null && !producto.canal
           ? {
               '@type': 'Offer',
-              priceCurrency: 'ARS',
-              price: producto.precio,
+              priceCurrency: moneda,
+              price: moneda === 'USD' ? producto.precio.toFixed(2) : producto.precio,
               availability: ESQUEMA_DISPONIBILIDAD[producto.disponibilidad],
               url: window.location.href,
             }
@@ -56,7 +57,7 @@ function useEsquemaProducto(producto) {
     })
     document.head.appendChild(nodo)
     return () => nodo.remove()
-  }, [producto])
+  }, [producto, moneda])
 }
 
 /* Ficha tecnica: solo lo que el ERP o el texto del producto dicen */
@@ -126,16 +127,20 @@ export default function Producto() {
   const navigate = useNavigate()
   const { catalogo, agregar, registrarVisto, vistos } = useTienda()
   const producto = catalogo.datos.porSlug.get(slug) || null
+  const { moneda, cotizacion } = catalogo.datos
   const [cantidad, setCantidad] = useState(1)
   const [agregado, setAgregado] = useState(false)
 
   usePagina({
     titulo: producto?.nombre || 'Producto',
     descripcion: producto
-      ? `${producto.nombre}${producto.marca ? ` de ${producto.marca.nombre}` : ''}. ${producto.precio !== null && !producto.canal ? `${formatoPrecio(producto.precio)} con IVA. ` : ''}Envío a todo el país y asesoramiento técnico.`
+      ? `${producto.nombre}${producto.marca ? ` de ${producto.marca.nombre}` : ''}. ${producto.precio !== null && !producto.canal ? `${formatoPrecio(producto.precio, moneda)} con IVA. ` : ''}Envío a todo el país y asesoramiento técnico.`
       : undefined,
   })
-  useEsquemaProducto(producto)
+  useEsquemaProducto(producto, moneda)
+  /* En dolares: en pesos se cobra al cambio del dia (la referencia la da el ERP) */
+  const textoDolar =
+    moneda === 'USD' ? ` En pesos, al cambio del día${cotizacion ? ` (hoy U$D 1 = ${formatoPrecio(cotizacion, 'ARS')})` : ''}.` : ''
 
   useEffect(() => {
     if (producto) registrarVisto(producto.id)
@@ -261,8 +266,8 @@ export default function Producto() {
                 {producto.precio === null
                   ? 'Precio según cantidad y proyecto. Un asesor lo cotiza en el día.'
                   : producto.precioSinIva !== null
-                    ? <>Precio sin IVA. Final con IVA: <span className="num font-semibold text-black dark:text-white">{formatoPrecio(producto.precio)}</span>. Envío no incluido: se cotiza al confirmar el pedido.</>
-                    : 'Precio final con IVA incluido. Envío no incluido: se cotiza al confirmar el pedido.'}
+                    ? <>Precio sin IVA. Final con IVA: <span className="num font-semibold text-black dark:text-white">{formatoPrecio(producto.precio, moneda)}</span>.{textoDolar} Envío no incluido: se cotiza al confirmar el pedido.</>
+                    : `Precio final con IVA incluido.${textoDolar} Envío no incluido: se cotiza al confirmar el pedido.`}
               </p>
               {/* Con sesion la cantidad ya esta a la vista: «Última en stock», «2 en stock» */}
               {producto.disponibilidad === 'ultimas' && !producto.stock && (

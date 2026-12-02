@@ -13,9 +13,9 @@ import { mapaDePrecios, stockDeSesion } from '../tienda/catalogo.js'
  * sesion.js para el manejo de los tokens.
  *
  * `canal`: precios de la lista del cliente cuando no es Gremio (el catalogo
- * publico ya es Gremio). { tier, etiqueta, precios: Map(id -> { precio,
- * precioSinIva }) } o
- * null. Los superpone TiendaContext sobre el catalogo.
+ * publico ya es Gremio). { tier, etiqueta, precios: Map(id -> { USD, ARS }) }
+ * o null (cada uno { precio, precioSinIva }; ver mapaDePrecios). Los superpone
+ * TiendaContext sobre el catalogo, en la moneda del catalogo publico.
  *
  * `stock`: cuantas hay de cada producto (GET me/stock), solo con sesion y
  * para todos los canales: Map(id -> { unidades, mas }) o null. El ERP la

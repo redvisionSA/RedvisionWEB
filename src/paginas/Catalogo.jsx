@@ -105,7 +105,7 @@ function FacetaLista({ faceta, onAlternar }) {
   )
 }
 
-function FiltroPrecio({ rango, min, max, onAplicar }) {
+function FiltroPrecio({ rango, min, max, moneda, onAplicar }) {
   const [desde, setDesde] = useState(min ?? rango.min)
   const [hasta, setHasta] = useState(max ?? rango.max)
   useEffect(() => {
@@ -123,7 +123,7 @@ function FiltroPrecio({ rango, min, max, onAplicar }) {
   const paso = Math.max(1, Math.round((rango.max - rango.min) / 200))
 
   return (
-    <Grupo titulo={rango.sinIva ? 'Precio sin IVA' : 'Precio'} activas={min !== null || max !== null ? 1 : 0}>
+    <Grupo titulo={`${rango.sinIva ? 'Precio sin IVA' : 'Precio'}${moneda === 'USD' ? ' (U$D)' : ''}`} activas={min !== null || max !== null ? 1 : 0}>
       <div className="px-1">
         <div className="flex h-12 items-end gap-[2px]" aria-hidden="true">
           {rango.histograma.map((n, i) => {
@@ -186,7 +186,7 @@ function FiltroPrecio({ rango, min, max, onAplicar }) {
             <label key={etq} className="flex-1">
               <span className="mb-1 block text-[11px] text-black/55 dark:text-white/55">{etq}</span>
               <span className="flex items-center rounded-lg border border-black/10 bg-white px-2 focus-within:border-rv-red dark:border-white/15 dark:bg-white/5">
-                <span className="text-sm text-black/50 dark:text-white/50">$</span>
+                <span className="text-sm text-black/50 dark:text-white/50">{moneda === 'USD' ? 'U$D' : '$'}</span>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -325,7 +325,11 @@ export default function Catalogo() {
   const facetas = useMemo(() => calcularFacetas(base, sel, ctx), [base, sel, ctx])
   const rango = useMemo(() => rangoPrecios(base, sel), [base, sel])
   const resultado = useMemo(() => ordenarLista(filtrar(base, sel), q && orden === 'relevancia' ? 'relevancia' : orden), [base, sel, orden, q])
-  const chips = useMemo(() => chipsActivos(sel, facetas, formatoPrecio, Boolean(rango?.sinIva)), [sel, facetas, rango])
+  const moneda = catalogo.datos.moneda
+  const chips = useMemo(
+    () => chipsActivos(sel, facetas, (v) => formatoPrecio(v, moneda), Boolean(rango?.sinIva)),
+    [sel, facetas, rango, moneda]
+  )
   const marcaUnica = useMemo(() => {
     const elegidas = sel.facetas.marca
     if (!elegidas || elegidas.size !== 1) return null
@@ -395,7 +399,7 @@ export default function Catalogo() {
         </label>
       </section>
 
-      {rango && rango.max > rango.min && <FiltroPrecio rango={rango} min={sel.precioMin} max={sel.precioMax} onAplicar={(a, b) => actualizar({ precio: a === null && b === null ? null : `${a ?? ''}-${b ?? ''}` })} />}
+      {rango && rango.max > rango.min && <FiltroPrecio rango={rango} min={sel.precioMin} max={sel.precioMax} moneda={moneda} onAplicar={(a, b) => actualizar({ precio: a === null && b === null ? null : `${a ?? ''}-${b ?? ''}` })} />}
 
       {facetas
         .filter((f) => f.visible)
