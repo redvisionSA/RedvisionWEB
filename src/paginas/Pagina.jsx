@@ -6,6 +6,9 @@ const ROBOTS_BASE = 'index, follow, max-image-preview:large'
 const DESCRIPCION_BASE =
   'Importamos tecnología, vendemos soluciones: videovigilancia, control de accesos, detección de intrusión, redes y energía. Precios a la vista, envíos a todo el país y asesoramiento técnico.'
 
+/* Pagina con la que se entro al sitio (la que armo el servidor) */
+const RUTA_DE_ENTRADA = typeof window !== 'undefined' ? window.location.pathname : ''
+
 function fijarMeta(nombre, valor, atributo = 'name') {
   let nodo = document.head.querySelector(`meta[${atributo}="${nombre}"]`)
   if (!nodo) {
@@ -25,8 +28,18 @@ export function usePagina({ titulo, descripcion, indexar = true } = {}) {
     fijarMeta('description', descripcion || DESCRIPCION_BASE)
     fijarMeta('og:title', tituloCompleto, 'property')
     fijarMeta('og:description', descripcion || DESCRIPCION_BASE, 'property')
-    const canonica = document.head.querySelector('link[rel="canonical"]')
-    if (canonica) canonica.setAttribute('href', `https://redvision.com.ar${window.location.pathname}`)
+    /* El JSON-LD y el og:url que puso el servidor (functions/_seo.js) son de la
+       URL de entrada: al navegar a otra pagina ya no valen. */
+    if (window.location.pathname !== RUTA_DE_ENTRADA) {
+      document.head.querySelectorAll('script[data-seo], meta[property="og:url"][data-seo]').forEach((n) => n.remove())
+    }
+    let canonica = document.head.querySelector('link[rel="canonical"]')
+    if (!canonica) {
+      canonica = document.createElement('link')
+      canonica.setAttribute('rel', 'canonical')
+      document.head.appendChild(canonica)
+    }
+    canonica.setAttribute('href', `https://redvision.com.ar${window.location.pathname}`)
   }, [titulo, descripcion, indexar])
 }
 
