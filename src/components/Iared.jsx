@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import IARED, { contactoIared } from '../datos/iared.js'
+import { SITIO_IARED, URL_BLOQUE, useIaredEnVivo } from '../datos/iaredEnVivo.js'
 
 /**
  * Iared.jsx
@@ -87,7 +88,7 @@ export function MarcaIared({ grande = false, className = '' }) {
 
 /** Boton que deriva a IARED (o al respaldo temporal, ver datos/iared.js). */
 export function BotonIared({ className = '', children = 'Solicitar contacto de IARED' }) {
-  const c = contactoIared()
+  const c = contactoIared(useIaredEnVivo())
   return (
     <a href={c.href} {...(c.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`iared-cta ${className}`}>
       {children}
@@ -100,7 +101,8 @@ export function BotonIared({ className = '', children = 'Solicitar contacto de I
 
 /** Aviso honesto mientras IARED no tiene canales propios. */
 export function AvisoRespaldo({ className = '' }) {
-  if (!contactoIared().respaldo) return null
+  const enVivo = useIaredEnVivo()
+  if (!contactoIared(enVivo).respaldo) return null
   return (
     <p className={`iared-nota ${className}`}>
       Mientras IARED habilita sus propios canales, la consulta ingresa por el WhatsApp de REDVISION y se la derivamos.
@@ -110,6 +112,7 @@ export function AvisoRespaldo({ className = '' }) {
 
 /** Bloque destacado del inicio: reemplaza al antiguo departamento de proyectos. */
 export function BloqueIared() {
+  const alcance = alcanceIared(useIaredEnVivo())
   useFuenteIared()
   return (
     <section id="iared" aria-labelledby="titulo-iared" className="iared-zona iared-panel iared-panel--banda scroll-mt-40 p-6 sm:p-8 lg:p-10">
@@ -135,7 +138,7 @@ export function BloqueIared() {
         </div>
 
         <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-6" aria-label="Qué resuelve IARED">
-          {ALCANCE_IARED.map((a) => (
+          {alcance.map((a) => (
             <li key={a.titulo} className="iared-tarjeta flex flex-col gap-3 p-4">
               <span className="iared-icono">
                 <IconoLinea d={a.icono} />
@@ -149,5 +152,51 @@ export function BloqueIared() {
         </ul>
       </div>
     </section>
+  )
+}
+
+/* En vivo desde la API de IARED (18/12/2026) ----------------------------- */
+
+const ICONO_POR_SERVICIO = { mapa: 0, analitica: 1, encendido: 2, capacitacion: 3 }
+
+/** Textos de los servicios desde la API de IARED; íconos propios. Sin API, ALCANCE_IARED. */
+export function alcanceIared(enVivo) {
+  if (!enVivo?.servicios?.length) return ALCANCE_IARED
+  return enVivo.servicios.map((s, i) => ({
+    titulo: s.titulo,
+    texto: s.textoUsted ?? s.texto,
+    icono: ALCANCE_IARED[ICONO_POR_SERVICIO[s.icono] ?? i % ALCANCE_IARED.length].icono,
+  }))
+}
+
+/**
+ * El bloque de IARED tal como lo publica IARED (servicios, equipo y contacto),
+ * en un iframe aislado: no puede leer ni cambiar la tienda (otro origen,
+ * sandbox sin navegación de la ventana). Avisa su alto por postMessage; se
+ * acepta solo de iared.com.ar y de este iframe.
+ */
+export function BloqueIaredEnVivo({ className = '' }) {
+  const marco = useRef(null)
+  const [alto, setAlto] = useState(960)
+  useEffect(() => {
+    const recibir = (e) => {
+      if (e.origin !== SITIO_IARED || e.source !== marco.current?.contentWindow) return
+      const a = Number(e.data?.alto)
+      if (e.data?.tipo === 'iared-giro:alto' && Number.isFinite(a) && a > 200 && a < 8000) setAlto(Math.ceil(a))
+    }
+    window.addEventListener('message', recibir)
+    return () => window.removeEventListener('message', recibir)
+  }, [])
+  return (
+    <iframe
+      ref={marco}
+      src={URL_BLOQUE}
+      title="IARED: qué hace y quiénes llevan los proyectos"
+      loading="lazy"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+      referrerPolicy="strict-origin-when-cross-origin"
+      style={{ height: alto }}
+      className={`block w-full border-0 ${className}`}
+    />
   )
 }
