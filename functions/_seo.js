@@ -98,6 +98,9 @@ export function prepararCatalogo(crudo) {
         ruta: rutaDeCategoria(indice, p.category),
         imagen: p.imageUrl || null,
         precio: aNumero(p[campoPrecio]),
+        /* Final en pesos al cambio del dia, calculado por el ERP: el que se muestra
+           en la ficha al lado del de dolares y el que va a Google (pide ARS). */
+        precioPesos: moneda === 'USD' ? aNumero(p.price) : null,
         disponibilidad: DISPONIBILIDAD[p.availability] ? p.availability : 'a_pedido',
       }
     })
@@ -301,6 +304,7 @@ export function paginaProducto(cat, slug) {
   const ruta = enlaceProducto(item.slug)
   const disp = DISPONIBILIDAD[item.disponibilidad]
   const precio = item.precio !== null ? formatoPrecio(item.precio, cat.moneda) : null
+  const pesos = item.precio !== null && item.precioPesos != null ? formatoPrecio(item.precioPesos, 'ARS') : null
   const m = migas(cat, item.ruta, { nombre: item.nombre, ruta })
   const descripcion = descripcionFicha(item, cat.moneda)
   const producto = {
@@ -319,8 +323,8 @@ export function paginaProducto(cat, slug) {
         ? {
             '@type': 'Offer',
             url: url(ruta),
-            priceCurrency: cat.moneda,
-            price: item.precio.toFixed(2),
+            priceCurrency: pesos ? 'ARS' : cat.moneda,
+            price: (pesos ? item.precioPesos : item.precio).toFixed(2),
             availability: disp.esquema,
             itemCondition: 'https://schema.org/NewCondition',
             seller: VENDEDOR,
@@ -333,7 +337,7 @@ export function paginaProducto(cat, slug) {
       `<h1>${esc(item.nombre)}</h1>`,
       item.imagen ? `<img src="${esc(item.imagen)}" alt="${esc(item.nombre)}" width="400" height="400" style="max-width:100%;height:auto">` : '',
       `<p>${[item.marca && `Marca: ${esc(item.marca)}`, item.sku && `Código: ${esc(item.sku)}`].filter(Boolean).join(' · ')}</p>`,
-      `<p>${precio ? `Precio: <strong>${esc(precio)}</strong> con IVA` : 'Precio: consultar'} · ${esc(disp.texto)}</p>`,
+      `<p>${precio ? `Precio: <strong>${esc(precio)}</strong> con IVA` : 'Precio: consultar'}${pesos ? ` (en pesos: <strong>${esc(pesos)}</strong> con IVA, al cambio del día)` : ''} · ${esc(disp.texto)}</p>`,
       item.descripcion ? `<p>${esc(item.descripcion)}</p>` : '',
       contacto(),
     ].join('')

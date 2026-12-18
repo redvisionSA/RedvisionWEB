@@ -97,9 +97,15 @@ export default function Producto() {
       ? `${producto.nombre}${producto.marca ? ` de ${producto.marca.nombre}` : ''}. ${producto.precio !== null && !producto.canal ? `${formatoPrecio(producto.precio, moneda)} con IVA. ` : ''}Envío a todo el país y asesoramiento técnico.`
       : undefined,
   })
-  /* En dolares: en pesos se cobra al cambio del dia (la referencia la da el ERP) */
+  /* En dolares: en pesos se cobra al cambio del dia. El importe en pesos lo
+     calcula el ERP (precioPesos) y es el mismo que lee Google en la ficha. */
+  const cambioHoy = cotizacion ? ` (hoy U$D 1 = ${formatoPrecio(cotizacion, 'ARS')})` : ''
   const textoDolar =
-    moneda === 'USD' ? ` En pesos, al cambio del día${cotizacion ? ` (hoy U$D 1 = ${formatoPrecio(cotizacion, 'ARS')})` : ''}.` : ''
+    moneda === 'USD'
+      ? producto?.precioPesos != null
+        ? ` En pesos: ${formatoPrecio(producto.precioPesos, 'ARS')} con IVA, al cambio del día${cambioHoy}.`
+        : ` En pesos, al cambio del día${cambioHoy}.`
+      : ''
 
   useEffect(() => {
     if (producto) registrarVisto(producto.id)

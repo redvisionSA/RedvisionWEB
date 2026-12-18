@@ -77,6 +77,11 @@ function preciosEn(x, moneda) {
   return { precio, precioSinIva: sinIva(x?.[neto], precio) }
 }
 
+/* Precio final en pesos al cambio del dia, el que calcula el ERP (`price`):
+   se muestra al lado del de dolares y es el que ve Google (Merchant Center
+   pide pesos y que coincida con lo visible). Solo con catalogo en dolares. */
+const pesosDe = (x, moneda) => (moneda === 'USD' ? aNumero(x?.price) : null)
+
 export function normalizarCatalogo(crudo, { demo = false } = {}) {
   const moneda = monedaDe(crudo)
   const categorias = new Map((crudo.categories || []).map((c) => [c.slug, c]))
@@ -119,6 +124,7 @@ export function normalizarCatalogo(crudo, { demo = false } = {}) {
         linea: lineaDe(textoCategoria, p.name),
         imagen: p.imageUrl || null,
         ...preciosEn(p, moneda),
+        precioPesos: pesosDe(p, moneda),
         disponibilidad,
         destacado: Boolean(p.featured),
         specs: extraerSpecs(p),
@@ -160,6 +166,7 @@ export function normalizarCatalogo(crudo, { demo = false } = {}) {
         imagen: c.imageUrl || primero?.imagen || null,
         imagenes: Array.isArray(c.images) ? c.images : [],
         ...preciosEn(c, moneda),
+        precioPesos: pesosDe(c, moneda),
         disponibilidad,
         destacado: false,
         specs: extraerSpecs({ name: c.name, description: c.description || '' }),
@@ -224,7 +231,8 @@ export function conPreciosDeCanal(datos, canal) {
     datos,
     datos.productos.map((p) => {
       const lista = canal.precios.get(p.id)?.[datos.moneda] || null
-      return { ...p, precio: lista?.precio ?? null, precioSinIva: lista?.precioSinIva ?? null, canal: canal.etiqueta }
+      const pesos = datos.moneda === 'USD' ? canal.precios.get(p.id)?.ARS?.precio ?? null : null
+      return { ...p, precio: lista?.precio ?? null, precioSinIva: lista?.precioSinIva ?? null, precioPesos: lista ? pesos : null, canal: canal.etiqueta }
     })
   )
 }

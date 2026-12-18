@@ -19,7 +19,7 @@ const CRUDO = {
     { slug: 'camaras-ip', name: 'Cámaras IP', parent: 'cctv' },
   ],
   products: [
-    { id: 'p1', slug: 'camara-ip-4mp', sku: 'DH-IPC-1', name: 'Cámara IP 4 MP <b>', description: '', brand: 'dahua', category: 'camaras-ip', imageUrl: 'https://img.test/1.jpg', price: '1', priceUsd: '121.5', availability: 'disponible' },
+    { id: 'p1', slug: 'camara-ip-4mp', sku: 'DH-IPC-1', name: 'Cámara IP 4 MP <b>', description: '', brand: 'dahua', category: 'camaras-ip', imageUrl: 'https://img.test/1.jpg', price: '176175.00', priceUsd: '121.5', availability: 'disponible' },
     { id: 'p2', slug: 'balun', sku: 'B1', name: 'Balun', description: 'Par de baluns', brand: 'generico', category: 'cctv', imageUrl: null, priceUsd: null, availability: 'raro' },
   ],
   combos: [],
@@ -35,8 +35,8 @@ test('ficha: titulo, canonica propia, oferta en la moneda del catalogo y texto e
   assert.equal(p.canonica, `${SITIO.origen}/producto/camara-ip-4mp`)
   assert.equal(p.imagen, 'https://img.test/1.jpg')
   const producto = ld(p).find((n) => n['@type'] === 'Product')
-  assert.equal(producto.offers.priceCurrency, 'USD')
-  assert.equal(producto.offers.price, '121.50')
+  assert.equal(producto.offers.priceCurrency, 'ARS', 'Google lee el precio en pesos (Merchant Center)')
+  assert.equal(producto.offers.price, '176175.00', 'el mismo que se muestra: el price del ERP')
   assert.equal(producto.offers.availability, 'https://schema.org/InStock')
   assert.equal(producto.brand.name, 'Dahua')
   assert.equal(producto.category, 'CCTV > Cámaras IP')
@@ -185,4 +185,11 @@ test('tabla vieja: el SKU de la web anterior manda', async () => {
   } finally {
     delete TABLA_VIEJA['camara-vieja-cualquiera']
   }
+})
+
+test('precio en pesos: visible en la ficha y el mismo que en el JSON-LD', () => {
+  const p = paginaProducto(cat, 'camara-ip-4mp')
+  assert.match(p.cuerpo, /en pesos: <strong>\$\s?176\.175<\/strong>/)
+  const ld = JSON.stringify(p)
+  assert.match(ld, /"priceCurrency":"ARS","price":"176175.00"/)
 })
