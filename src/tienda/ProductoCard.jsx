@@ -19,7 +19,7 @@ import { etiquetasClave } from './specs.js'
    «menos» quita el producto. */
 function CantidadTarjeta({ producto, cantidad, onCambiar }) {
   const boton =
-    'inline-flex h-full w-11 shrink-0 cursor-pointer items-center justify-center text-white transition-colors duration-150 hover:bg-black/25 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white'
+    'inline-flex w-11 shrink-0 cursor-pointer items-center justify-center text-white transition-colors duration-150 hover:bg-black/25 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white'
   return (
     <div className="rv-entrar flex min-h-[44px] w-full items-stretch overflow-hidden rounded-[4px] bg-rv-red text-white [@media(hover:none)]:min-h-[48px]" role="group" aria-label={`Cantidad de ${producto.nombre} en el carrito`}>
       <button type="button" onClick={() => onCambiar(cantidad - 1)} aria-label={cantidad === 1 ? `Quitar ${producto.nombre} del carrito` : 'Restar uno'} className={boton}>

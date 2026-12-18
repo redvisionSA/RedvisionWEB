@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTienda } from '../tienda/TiendaContext.jsx'
 import {
@@ -676,7 +677,8 @@ export default function Catalogo() {
       </div>
 
       {/* Hoja de filtros en telefono y tablet */}
-      {filtrosAbiertos && (
+      {/* En un portal: dentro de <main> (z-10) quedaba debajo de la barra del carrito y de WhatsApp */}
+      {filtrosAbiertos && createPortal(
         <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-label="Filtros">
           <div className="rv-velo absolute inset-0 bg-black/40" onClick={() => setFiltrosAbiertos(false)} />
           <div ref={hojaRef} tabIndex={-1} className="rv-hoja pb-safe absolute inset-x-0 bottom-0 flex max-h-[88svh] flex-col rounded-t-[12px] bg-white outline-none dark:bg-[#141417]">
@@ -699,7 +701,8 @@ export default function Catalogo() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </Pagina>
   )

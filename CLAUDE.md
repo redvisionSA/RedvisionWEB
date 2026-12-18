@@ -14,7 +14,7 @@ conservan. Ver sección "Tienda".
   `.env.example`. Vercel (`redvision-maqueta.vercel.app`) sigue publicando cada push a `main`, pero ya
   no tiene el dominio.
 - Stack: Vite 5 + React 18 + Tailwind 3 + React Three Fiber (`three` 0.169). ESM (`"type": "module"`).
-- Comandos: `npm run dev` (5173), `npm run build`. Las funciones de `api/` **no corren en `npm run dev`**:
+- Comandos: `npm run dev` (5173), `npm run build`, `npm run probar` (pruebas de `api/pedido.js`). Las funciones de `api/` **no corren en `npm run dev`**:
   probarlas con `npx wrangler pages dev dist` (el mismo runtime de producción). En Pages las expone
   `functions/` (`functions/_vercel.js` adapta la firma `(req, res)` de `api/`; la lógica vive una sola vez
   en `api/` y las variables llegan por `req.env`).
@@ -234,6 +234,20 @@ siguientes.
   migas y pie. **Orden y alias en un solo archivo: `src/datos/categorias.js`** (`PRIORIDAD`, el resto
   alfabético, `AL_FINAL` y «…-outlet» al final; sin productos no se muestra; `LINEAS_VIEJAS` redirige
   `/productos/<linea>`, `?linea=`, `?categoria=` y `?cat=`). La faceta plana «Categoría» se quitó.
+- **Experiencia de compra (18/12, rama `claude/compra-rv`):** agregar desde la tarjeta no abre el cajón (alcanzan
+  `LecturaAgregado` y la barra); con el producto en el carrito el botón pasa a **cantidad en la tarjeta**
+  (`CantidadTarjeta`: − N +, mismo alto que «Agregar»; en 1 el menos quita). **Barra fija del carrito** en
+  teléfono y tablet (`BarraCarrito.jsx`, `useBarraCarrito()`: inicio, `/productos*` y `/favoritos`, con algo en el
+  carrito; unidades y total sin IVA «+ IVA», abre el cajón); WhatsApp y el aviso de prueba suben con ella y reserva
+  su alto al pie. Catálogo: **cada filtro es una entrada del historial** (`setParams` sin `replace`; sin cambios no
+  apila), esqueletos `TarjetaEsqueleto` con la estructura y los altos de la tarjeta (sin CLS), error con «Reintentar»
+  y WhatsApp, hoja de filtros en **portal** (dentro de `<main>` quedaba debajo de la barra), con Escape, foco y fondo
+  quieto. Cierre del pedido en una pantalla con los datos de la cuenta precargados (nombre, correo, documento como
+  CUIT). Microanimaciones `rv-subir`/`rv-aparecer`/`rv-entrar` (180–250 ms, transform/opacity) y `rv-esqueleto`, al
+  final de `index.css`; la regla global de `prefers-reduced-motion` las deja quietas. **Contraste medido** (script con
+  canvas → luminancia, claro y oscuro, 1366 y 375 px): todo ≥ 6:1 salvo el blanco sobre el rojo de marca (5,22:1,
+  botones principales y contadores); conteos de filtros y pasos del pedido pasaron de 45–60 % a 65–70 % de tinta.
+  Ojo al medir: congelar transiciones antes (los `transition-colors` dan lecturas falsas a mitad de camino).
 - Las seis líneas de `Servicios.jsx` siguen como copy institucional y criterio interno (similares,
   compatibles, venta cruzada; `src/tienda/lineas.js`), ya no como menú de la tienda.
 - Las teselas institucionales se reutilizan sin cambiar su copy (`src/paginas/Institucionales.jsx`).
@@ -299,6 +313,17 @@ habilitado».
   no publica el precio del canal. `api/pedido.js` recibe el token en `Authorization` y lee del ERP
   `me` y `me/prices` (`CUENTAS_URL`, por defecto el de producción): el correo a ventas lleva el mismo
   precio y la cuenta del cliente; si el ERP no confirma la sesión, usa los públicos y lo avisa.
+- **Usuario de la tienda y cuenta de prueba (18/12, contrato del ERP):** el login acepta además el **usuario de la
+  tienda** (`ferreteria-lopez`, minúsculas, dígitos, punto y guion; el ERP normaliza mayúsculas): campo «Usuario»,
+  ayuda «Su usuario, CUIT/DNI o correo». La cuenta suma `loginName` (string|null) y `test` (boolean); los dos pueden
+  faltar (ERP viejo). Mi cuenta muestra `loginName` («Usuario») y el documento aparte, y recuerda cambiar la
+  contraseña que entregó el vendedor. La sesión se identifica por `loginName || username || email`. **Cuenta de
+  prueba** (`test === true`): aviso fijo en todo el sitio (`src/cuenta/AvisoPrueba.jsx`, «Cuenta de prueba: los
+  pedidos no llegan a Ventas»), el carrito manda `prueba: true` y la confirmación dice «Pedido de prueba», sin
+  WhatsApp a Ventas (ni en el respaldo por error). `api/pedido.js`: con `prueba: true` **o** `GET me` con
+  `test: true` no hay correo a ventas ni al cliente; solo a `PEDIDOS_PRUEBA_EMAIL_DESTINO` si existe (asunto
+  `[PRUEBA] …`), si no nada; responde `{ ok, prueba: true, numero: 'PRUEBA-…', moneda, total }` y no necesita
+  `RESEND_API_KEY`. Pruebas con fetch simulado: **`npm run probar`** (`scripts/probar-pedido.mjs`, `node --test`).
 - Barra: `BotonCuenta` en `Navbar.jsx` ocupa el lugar del ícono de persona del nav de una fila (con
   sesión muestra el nombre desde `xl` y un punto rojo debajo); en la hoja del menú es la primera entrada.
 - Probar en local: ERP con `SHOP_ACCOUNTS_ENABLED=true SHOP_MAIL_MODE=log SHOP_RV_URL=http://localhost:5180`

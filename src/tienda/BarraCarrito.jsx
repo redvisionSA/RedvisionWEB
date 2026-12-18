@@ -28,7 +28,6 @@ export default function BarraCarrito() {
   /* El número que se ve en las tarjetas: sin IVA «+ IVA» si todos lo traen */
   const sinIva = resumen.subtotalSinIva !== null
   const total = formatoPrecio(sinIva ? resumen.subtotalSinIva : resumen.subtotal, resumen.moneda)
-  const unidades = `${resumen.unidades} ${resumen.unidades === 1 ? 'unidad' : 'unidades'}`
 
   return (
     <>
@@ -42,12 +41,15 @@ export default function BarraCarrito() {
         aria-haspopup="dialog"
         className="rv-btn-primary w-full !justify-between px-4"
       >
-        <span className="inline-flex items-center gap-2">
-          <IconoCarrito className="h-5 w-5" />
-          Ver carrito
-          <span className="num rounded-[2px] bg-white px-1.5 py-0.5 font-osd text-xs font-medium text-black">{unidades}</span>
+        <span className="inline-flex min-w-0 items-center gap-2 whitespace-nowrap">
+          <IconoCarrito className="h-5 w-5 shrink-0" />
+          Carrito
+          <span className="num rounded-[2px] bg-white px-1.5 py-0.5 font-osd text-xs font-medium text-black">
+            {resumen.unidades}
+            <span className="sr-only"> {resumen.unidades === 1 ? 'unidad' : 'unidades'}</span>
+          </span>
         </span>
-        <span className="num inline-flex items-baseline gap-1 font-display text-base font-bold">
+        <span className="num inline-flex items-baseline gap-1 whitespace-nowrap font-display text-base font-bold">
           {total}
           <span className="font-osd text-[11px] font-medium">{sinIva ? '+ IVA' : 'c/IVA'}</span>
         </span>
