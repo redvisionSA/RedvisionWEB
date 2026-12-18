@@ -7,7 +7,9 @@ import { mapaDePrecios, stockDeSesion } from '../tienda/catalogo.js'
  * CuentaContext
  * -----------------------------------------------------------------------
  * La cuenta del cliente que entro a la tienda:
- *   { username (documento o null), email, name, priceTier, link } o null.
+ *   { loginName (usuario de la tienda o null), username (documento o null), email,
+ *     name, priceTier, link, test (cuenta de prueba) } o null. loginName y test
+ *     pueden faltar con un ERP viejo.
  * Al cargar el sitio con una sesion guardada se muestra el nombre al instante
  * y se confirma contra el ERP (GET me); si el ERP la rechaza, se olvida. Ver
  * sesion.js para el manejo de los tokens.
@@ -68,7 +70,7 @@ export function CuentaProvider({ children }) {
 
   /* Precios de su lista: solo si no es Gremio. Si fallan, se ven los publicos. */
   const tier = cuenta?.priceTier
-  const quien = cuenta ? cuenta.username || cuenta.email : null
+  const quien = cuenta ? cuenta.loginName || cuenta.username || cuenta.email : null
   useEffect(() => {
     setCanal(null)
     if (!quien || !tier || tier === 'GREMIO') return undefined

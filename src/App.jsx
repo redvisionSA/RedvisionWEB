@@ -9,6 +9,8 @@ import { CuentaProvider } from './cuenta/CuentaContext.jsx'
 import CarritoDrawer from './tienda/CarritoDrawer.jsx'
 import LecturaAgregado from './tienda/LecturaAgregado.jsx'
 import BotonWhatsapp from './tienda/BotonWhatsapp.jsx'
+import BarraCarrito from './tienda/BarraCarrito.jsx'
+import AvisoPrueba from './cuenta/AvisoPrueba.jsx'
 import { AvisoDemo } from './tienda/piezas.jsx'
 
 /* Cada pagina es un chunk propio. El inicio arrastra el lente 3D (three, ~1 MB):
@@ -217,8 +219,10 @@ export default function App() {
 
           <CarritoDrawer />
           <LecturaAgregado />
+          <BarraCarrito />
           <BotonWhatsapp />
           <AvisoDemo />
+          <AvisoPrueba />
         </TiendaProvider>
       </CuentaProvider>
     </SiteContext.Provider>

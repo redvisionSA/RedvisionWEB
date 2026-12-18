@@ -11,6 +11,7 @@ import { registrarEvento } from '../tienda/popularidad.js'
 import Pagina, { usePagina } from './Pagina.jsx'
 import { useCuenta } from '../cuenta/CuentaContext.jsx'
 import { tokenVigente } from '../cuenta/sesion.js'
+import { esCuentaDePrueba } from '../cuenta/AvisoPrueba.jsx'
 
 /**
  * Carrito y cierre del pedido.
@@ -66,6 +67,38 @@ function Pasos({ actual }) {
 }
 
 function Confirmacion({ pedido }) {
+  /* Pedido de prueba (cuenta de prueba del ERP): no llegó a Ventas, así que no
+     se ofrece confirmarlo por WhatsApp */
+  if (pedido.prueba) {
+    return (
+      <Pagina>
+        <Pasos actual={2} />
+        <div className="rv-solido mx-auto max-w-2xl p-6 text-center sm:p-10">
+          <span className="rv-lectura rv-lectura--grande mx-auto mb-5">
+            <span className="rv-rec" aria-hidden="true" />
+            Pedido de prueba
+          </span>
+          <h1 className="text-onglass font-display text-2xl font-bold sm:text-3xl">Pedido de prueba</h1>
+          <p className="mt-2 font-display text-lg font-semibold text-black dark:text-white">
+            N.º <span className="num">{pedido.numero}</span>
+          </p>
+          <p className="rv-muted mx-auto mt-3 max-w-md text-sm leading-relaxed">
+            Se registró con una cuenta de prueba: no llega a Ventas ni genera ningún compromiso.
+          </p>
+          {pedido.total !== null && (
+            <p className="mt-4 text-sm text-black/80 dark:text-white/85">
+              Total estimado: <strong className="num font-display text-lg">{formatoPrecio(pedido.total, pedido.moneda)}</strong> con IVA
+            </p>
+          )}
+          <div className="mt-6 flex justify-center">
+            <Link to="/productos" className="rv-btn-primary">
+              Seguir comprando
+            </Link>
+          </div>
+        </div>
+      </Pagina>
+    )
+  }
   return (
     <Pagina>
       <Pasos actual={2} />
@@ -115,6 +148,15 @@ export default function Carrito() {
   if (pedido) return <Confirmacion pedido={pedido} />
 
   const validas = lineas.filter((l) => l.producto)
+  const prueba = esCuentaDePrueba(cuenta)
+  /* Datos de la cuenta precargados (se pueden corregir): nombre, correo y el
+     documento como CUIT. La clave remonta los campos si cambia la sesión. */
+  const precarga = {
+    nombre: cuenta?.name || '',
+    email: cuenta?.email || '',
+    cuit: /^\d{7,11}$/.test(String(cuenta?.username || '')) ? cuenta.username : '',
+  }
+  const claveDatos = cuenta ? cuenta.loginName || cuenta.username || cuenta.email || 'cuenta' : 'anonimo'
 
   async function onSubmit(event) {
     event.preventDefault()
@@ -164,11 +206,12 @@ export default function Carrito() {
       const respuesta = await fetch('/api/pedido', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ cliente, items: validas.map((l) => ({ id: l.id, cantidad: l.cantidad })), _hp: d._hp }),
+        body: JSON.stringify({ cliente, items: validas.map((l) => ({ id: l.id, cantidad: l.cantidad })), _hp: d._hp, ...(prueba ? { prueba: true } : {}) }),
       })
       const r = await respuesta.json().catch(() => ({}))
       if (!respuesta.ok || !r.ok) throw new Error(r.error || 'No se pudo registrar el pedido.')
       setPedido({
+        prueba: r.prueba === true,
         numero: r.numero,
         /* Importe y moneda del servidor (api/pedido.js), nunca los de esta pantalla */
         moneda: r.moneda === 'USD' ? 'USD' : 'ARS',
@@ -185,7 +228,8 @@ export default function Carrito() {
       window.scrollTo({ top: 0 })
     } catch (error) {
       setErrorEnvio(error.message || 'No se pudo registrar el pedido.')
-      setMensajeRespaldo(respaldo)
+      /* Un pedido de prueba nunca se ofrece mandar a Ventas por WhatsApp */
+      if (!prueba) setMensajeRespaldo(respaldo)
     } finally {
       setEnviando(false)
     }
@@ -225,17 +269,30 @@ export default function Carrito() {
               )}
             </div>
 
-            <div className="rv-solido p-5 sm:p-6">
-              <h2 className="text-onglass mb-4 font-display text-lg font-bold">Sus datos</h2>
+            <div className="rv-solido p-5 sm:p-6" key={claveDatos}>
+              <h2 className="text-onglass mb-1 font-display text-lg font-bold">Sus datos</h2>
+              <p className="rv-muted mb-4 text-xs">
+                {cuenta ? (
+                  'Completamos con los datos de su cuenta. Puede corregirlos para este pedido.'
+                ) : (
+                  <>
+                    ¿Tiene cuenta?{' '}
+                    <Link to="/cuenta/ingresar?volver=/carrito" className="rv-link font-semibold">
+                      Ingrese
+                    </Link>{' '}
+                    y completamos sus datos y los precios de su lista.
+                  </>
+                )}
+              </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Campo id="nombre" label="Nombre y apellido *" error={errores.nombre}>
-                  <input id="nombre" name="nombre" autoComplete="name" className="rv-field text-base" aria-invalid={!!errores.nombre} />
+                  <input id="nombre" name="nombre" autoComplete="name" defaultValue={precarga.nombre} className="rv-field text-base" aria-invalid={!!errores.nombre} />
                 </Campo>
                 <Campo id="telefono" label="Teléfono / WhatsApp *" error={errores.telefono}>
                   <input id="telefono" name="telefono" type="tel" autoComplete="tel" inputMode="tel" className="rv-field text-base" aria-invalid={!!errores.telefono} />
                 </Campo>
                 <Campo id="email" label="Correo electrónico *" error={errores.email}>
-                  <input id="email" name="email" type="email" autoComplete="email" inputMode="email" className="rv-field text-base" aria-invalid={!!errores.email} />
+                  <input id="email" name="email" type="email" autoComplete="email" inputMode="email" defaultValue={precarga.email} className="rv-field text-base" aria-invalid={!!errores.email} />
                 </Campo>
                 <Campo id="perfil" label="Compra como">
                   <select id="perfil" name="perfil" className="rv-field cursor-pointer text-base" defaultValue="consumidor">
@@ -247,7 +304,7 @@ export default function Carrito() {
                   </select>
                 </Campo>
                 <Campo id="cuit" label="CUIT (opcional, para factura A)">
-                  <input id="cuit" name="cuit" inputMode="numeric" className="rv-field text-base" placeholder="30-12345678-9" />
+                  <input id="cuit" name="cuit" inputMode="numeric" defaultValue={precarga.cuit} className="rv-field text-base" placeholder="30-12345678-9" />
                 </Campo>
                 <Campo id="pago" label="Medio de pago preferido">
                   <select id="pago" name="pago" className="rv-field cursor-pointer text-base" defaultValue="transferencia">
@@ -374,8 +431,13 @@ export default function Carrito() {
                 </Aviso>
               )}
 
+              {prueba && (
+                <Aviso tono="atencion" lectura="Cuenta de prueba" className="mt-4" titulo="Este pedido no llega a Ventas.">
+                  <p>Se registra como pedido de prueba.</p>
+                </Aviso>
+              )}
               <button type="submit" disabled={enviando || validas.length === 0} className="rv-btn-primary mt-5 w-full" aria-busy={enviando || undefined}>
-                {enviando ? 'Enviando pedido…' : 'Confirmar pedido'}
+                {enviando ? 'Enviando pedido…' : prueba ? 'Confirmar pedido de prueba' : 'Confirmar pedido'}
               </button>
               <p className="rv-muted mt-3 flex items-start gap-2 text-xs leading-relaxed">
                 <IconoEscudo className="mt-0.5 h-4 w-4 shrink-0" />

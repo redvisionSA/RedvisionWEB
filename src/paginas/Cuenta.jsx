@@ -172,7 +172,7 @@ export function Ingresar() {
   async function onSubmit(event) {
     event.preventDefault()
     const e = {}
-    if (!login.trim()) e.login = 'Indique su usuario o correo.'
+    if (!login.trim()) e.login = 'Indique su usuario, CUIT/DNI o correo.'
     if (!password) e.password = 'Indique su contraseña.'
     setErrores(e)
     if (Object.keys(e).length) return
@@ -188,7 +188,9 @@ export function Ingresar() {
     >
       {state?.aviso && <Aviso>{state.aviso}</Aviso>}
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <Campo id="login" label="Usuario" error={errores.login} ayuda="Su CUIT o DNI (con o sin guiones) o su correo.">
+        {/* El usuario de la tienda (ferreteria-lopez), el documento o el correo:
+            el ERP normaliza mayúsculas y guiones, acá se manda tal cual */}
+        <Campo id="login" label="Usuario" error={errores.login} ayuda="Su usuario, CUIT/DNI o correo.">
           <input
             id="login"
             name="login"
@@ -763,10 +765,22 @@ export function MiCuenta() {
           {cuenta.link === 'PENDING' && <Aviso info>{AVISO_PENDIENTE}</Aviso>}
           <p className="rv-eyebrow mb-2">Mi cuenta</p>
           <h1 className="text-onglass font-display text-2xl font-bold sm:text-3xl">{cuenta.name}</h1>
+          {cuenta.test === true && (
+            <AvisoVisor tono="atencion" lectura="Cuenta de prueba" className="mb-5">
+              <p>Los pedidos de esta cuenta no llegan a Ventas.</p>
+            </AvisoVisor>
+          )}
           <dl className="mt-5 space-y-3 text-sm">
+            {/* `loginName` (usuario de la tienda) puede faltar con un ERP viejo */}
+            {cuenta.loginName && (
+              <div>
+                <dt className="rv-muted text-xs font-semibold uppercase tracking-wide">Usuario</dt>
+                <dd className="num break-all font-semibold text-black dark:text-white">{cuenta.loginName}</dd>
+              </div>
+            )}
             <div>
-              <dt className="rv-muted text-xs font-semibold uppercase tracking-wide">Usuario</dt>
-              <dd className="num font-semibold text-black dark:text-white">{cuenta.username || 'Ingresa con su correo'}</dd>
+              <dt className="rv-muted text-xs font-semibold uppercase tracking-wide">{cuenta.loginName ? 'CUIT / DNI' : 'Usuario'}</dt>
+              <dd className="num font-semibold text-black dark:text-white">{cuenta.username || (cuenta.loginName ? 'Sin documento vinculado' : 'Ingresa con su correo')}</dd>
             </div>
             {cuenta.priceTier && (
               <div>
@@ -780,7 +794,9 @@ export function MiCuenta() {
             </div>
           </dl>
           <p className="rv-muted mt-5 text-xs leading-relaxed">
-            Para cambiar el correo o los datos de facturación, comuníquese con su vendedor.
+            Puede ingresar con {cuenta.loginName ? 'su usuario, ' : ''}su CUIT/DNI o su correo. Si su vendedor le entregó una
+            contraseña, cámbiela por una propia en «Cambiar contraseña». Para cambiar el correo o los datos de facturación,
+            comuníquese con su vendedor.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link to="/productos" className="rv-btn-primary">
@@ -791,7 +807,7 @@ export function MiCuenta() {
             </button>
           </div>
         </div>
-        <div className="rv-solido p-6 sm:p-8">
+        <div className="rv-solido p-6 sm:p-8" id="contrasena">
           <h2 className="text-onglass mb-4 font-display text-lg font-bold">Cambiar contraseña</h2>
           <CambiarContrasena />
         </div>

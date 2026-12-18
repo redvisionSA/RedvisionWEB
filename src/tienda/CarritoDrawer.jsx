@@ -49,7 +49,7 @@ export default function CarritoDrawer() {
     <div className={`fixed inset-0 z-[80] overflow-hidden ${carritoAbierto ? '' : 'pointer-events-none'}`} aria-hidden={!carritoAbierto}>
       <div
         onClick={cerrar}
-        className={`absolute inset-0 bg-black/35 backdrop-blur-[2px] transition-opacity duration-300 ${carritoAbierto ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 bg-black/35 backdrop-blur-[2px] transition-opacity duration-200 ${carritoAbierto ? 'opacity-100' : 'opacity-0'}`}
       />
       <aside
         ref={panelRef}
@@ -57,7 +57,7 @@ export default function CarritoDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Carrito de compras"
-        className={`rv-panel-solido absolute bottom-0 right-0 top-0 flex w-full max-w-[440px] flex-col outline-none transition-transform duration-400 ease-apple sm:bottom-3 sm:right-3 sm:top-3 sm:rounded-glass
+        className={`rv-panel-solido absolute bottom-0 right-0 top-0 flex w-full max-w-[440px] flex-col outline-none transition-transform duration-[250ms] ease-apple sm:bottom-3 sm:right-3 sm:top-3 sm:rounded-glass
                     ${carritoAbierto ? 'translate-x-0' : 'translate-x-[105%]'}`}
       >
         <header className="flex items-center justify-between border-b rv-hairline px-5 py-4">

@@ -21,8 +21,8 @@ const MARGEN_MS = 30_000 // renovar un poco antes del vencimiento
 
 let acceso = null // { token, vence, usuario }
 
-/* Usuario (documento) o, en una cuenta sin cliente, su correo */
-const identidad = (cuenta) => cuenta?.username || cuenta?.email || null
+/* Usuario de la tienda, documento o, en una cuenta sin cliente, su correo */
+const identidad = (cuenta) => cuenta?.loginName || cuenta?.username || cuenta?.email || null
 
 export function leerGuardada() {
   try {
