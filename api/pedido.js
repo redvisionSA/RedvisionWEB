@@ -36,12 +36,22 @@
  *   CATALOGO_URL             endpoint del ERP (si falta, VITE_CATALOGO_URL y despues el de produccion)
  *   CUENTAS_URL              base de las cuentas de la tienda en el ERP (si falta, VITE_CUENTAS_URL y
  *                            despues el de produccion)
+ *   PEDIDOS_PRUEBA_EMAIL_DESTINO  opcional; unica casilla que recibe los pedidos de prueba
+ *
+ * PEDIDOS DE PRUEBA (cuentas de prueba del ERP, `account.test`): si el cuerpo
+ * trae `prueba: true` o la cuenta leida del ERP (GET me) trae `test: true`, el
+ * pedido NO llega a ventas ni al cliente. Con PEDIDOS_PRUEBA_EMAIL_DESTINO va
+ * solo ahi, con asunto «[PRUEBA] …»; sin ella no se manda nada. Responde
+ * `{ ok, prueba: true, numero: 'PRUEBA-…' }` y no necesita RESEND_API_KEY.
+ * La marca del navegador solo puede volver un pedido real en prueba, nunca al
+ * reves: una cuenta de prueba del ERP es prueba aunque el cuerpo no lo diga.
  */
 
 function configuracion(req) {
   const env = req?.env || globalThis.process?.env || {}
   return {
     apiKey: env.RESEND_API_KEY,
+    destinoPrueba: env.PEDIDOS_PRUEBA_EMAIL_DESTINO || '',
     destinatario: env.PEDIDOS_EMAIL_DESTINO || env.CONTACTO_EMAIL_DESTINO || 'ecommerce2.redvision@gmail.com',
     remitente: env.RESEND_FROM || 'REDVISION Web <onboarding@resend.dev>',
     dominioVerificado: Boolean(env.RESEND_FROM),
@@ -104,12 +114,12 @@ function cotizacionDe(valor) {
   return Number.isFinite(n) && n > 0 ? n : null
 }
 
-function numeroPedido() {
+function numeroPedido(prefijo = 'RV-W') {
   const ahora = new Date()
   const ar = new Date(ahora.toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }))
   const fecha = `${String(ar.getFullYear()).slice(2)}${String(ar.getMonth() + 1).padStart(2, '0')}${String(ar.getDate()).padStart(2, '0')}`
   const azar = (globalThis.crypto?.randomUUID?.() || Math.random().toString(16).slice(2)).replace(/-/g, '').slice(0, 5).toUpperCase()
-  return `RV-W-${fecha}-${azar}`
+  return `${prefijo}-${fecha}-${azar}`
 }
 
 async function leerCatalogo(url) {
@@ -164,6 +174,14 @@ async function leerCuenta(cuentasUrl, autorizacion) {
     console.error('[api/pedido] No se pudo confirmar la cuenta del cliente; se usan los precios públicos:', error.message)
     return { error: true }
   }
+}
+
+function sinCorreoConfigurado(res) {
+  console.error('[api/pedido] Falta la variable RESEND_API_KEY.')
+  return res.status(500).json({
+    ok: false,
+    error: 'El envío de pedidos no está configurado todavía. Envíelo por WhatsApp con el botón de abajo.',
+  })
 }
 
 async function enviarCorreo(apiKey, cuerpo) {
@@ -230,16 +248,16 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'El carrito está vacío.' })
   }
 
-  const { apiKey, destinatario, remitente, dominioVerificado, catalogoUrl, cuentasUrl } = configuracion(req)
-  if (!apiKey) {
-    console.error('[api/pedido] Falta la variable RESEND_API_KEY.')
-    return res.status(500).json({
-      ok: false,
-      error: 'El envío de pedidos no está configurado todavía. Envíelo por WhatsApp con el botón de abajo.',
-    })
-  }
+  const { apiKey, destinoPrueba, destinatario, remitente, dominioVerificado, catalogoUrl, cuentasUrl } = configuracion(req)
+  const pruebaPedida = cuerpo.prueba === true
+  /* Sin clave y sin marca de prueba se corta antes de leer el ERP. Con sesion
+     puede ser una cuenta de prueba (se sabe recien con GET me): se lee igual. */
+  const conSesion = Boolean(req.headers?.authorization)
+  if (!apiKey && !pruebaPedida && !conSesion) return sinCorreoConfigurado(res)
 
   const [catalogo, sesion] = await Promise.all([leerCatalogo(catalogoUrl), leerCuenta(cuentasUrl, req.headers?.authorization)])
+  const prueba = pruebaPedida || sesion?.cuenta?.test === true
+  if (!apiKey && !prueba) return sinCorreoConfigurado(res)
   /* Lista del cliente: su precio o, si no lo tiene en su lista, a confirmar (como lo vio) */
   const precios = sesion?.precios || null
   /* Moneda del catalogo publico (sin catalogo no hay precios: solo rotula). La
@@ -281,8 +299,8 @@ export default async function handler(req, res) {
         : 'Precios en dólares; en pesos, al cambio del día del pago.'
       : null
 
-  const numero = numeroPedido()
-  const asunto = `Pedido web ${numero} — ${cliente.nombre}`
+  const numero = numeroPedido(prueba ? 'PRUEBA' : 'RV-W')
+  const asunto = `${prueba ? '[PRUEBA] ' : ''}Pedido web ${numero} — ${cliente.nombre}`
   const entregaTexto =
     cliente.entrega === 'envio'
       ? `Envío a ${cliente.direccion}, ${cliente.localidad}, ${cliente.provincia} (CP ${cliente.cp})`
@@ -304,7 +322,9 @@ export default async function handler(req, res) {
     : sesion
       ? [
           sesion.cuenta.name,
-          sesion.cuenta.username ? `usuario ${sesion.cuenta.username}` : 'sin cliente vinculado',
+          sesion.cuenta.loginName ? `usuario ${sesion.cuenta.loginName}` : null,
+          sesion.cuenta.username ? `documento ${sesion.cuenta.username}` : 'sin cliente vinculado',
+          sesion.cuenta.test === true ? 'CUENTA DE PRUEBA' : null,
           sesion.cuenta.email,
           `lista ${LISTAS[sesion.tier] || sesion.tier}`,
           sesion.link === 'PENDING' ? 'vinculación pendiente de aprobar' : null,
@@ -361,6 +381,24 @@ export default async function handler(req, res) {
     ...datos.map(([k, v]) => `${k}: ${v}`),
   ].join('\n')
 
+  /* total = con IVA, en `moneda` (la confirmacion del carrito lo muestra tal cual) */
+  const total = todosConPrecio ? totalCentavos / 100 : null
+
+  /* Pedido de prueba: nunca a ventas ni al cliente. Solo a la casilla de
+     pruebas, si existe; si ese correo falla, el pedido de prueba igual es ok. */
+  if (prueba) {
+    if (apiKey && destinoPrueba) {
+      await enviarCorreo(apiKey, {
+        from: remitente,
+        to: [destinoPrueba],
+        subject: asunto,
+        html: `<p style="font-family:Arial,sans-serif;color:#D61922;font-weight:bold;">PEDIDO DE PRUEBA: no llega a Ventas.</p>${html}`,
+        text: `PEDIDO DE PRUEBA: no llega a Ventas.\n\n${textoPlano}`,
+      }).catch((error) => console.error('[api/pedido] Correo del pedido de prueba no enviado:', error.message))
+    }
+    return res.status(200).json({ ok: true, prueba: true, numero, moneda, total })
+  }
+
   try {
     await enviarCorreo(apiKey, {
       from: remitente,
@@ -388,6 +426,5 @@ export default async function handler(req, res) {
     }).catch((error) => console.error('[api/pedido] Copia al cliente no enviada:', error.message))
   }
 
-  /* total = con IVA, en `moneda` (la confirmacion del carrito lo muestra tal cual) */
-  return res.status(200).json({ ok: true, numero, moneda, total: todosConPrecio ? totalCentavos / 100 : null })
+  return res.status(200).json({ ok: true, numero, moneda, total })
 }

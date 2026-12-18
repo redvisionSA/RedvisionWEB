@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "npm run copy-draco && vite build",
     "preview": "vite preview",
+    "probar": "node --test scripts/probar-pedido.mjs",
     "copy-draco": "node scripts/copy-draco.mjs",
     "postinstall": "node scripts/copy-draco.mjs"
   },
