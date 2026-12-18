@@ -343,6 +343,13 @@ habilitado».
    JSON-LD `Product` se ponen en el navegador).
 5. Fases 2–4 del contrato: pedido → presupuesto en el ERP, Mercado Pago, precios por perfil.
 
+## SEO y bots (18/12/2026, `functions/_seo.js`)
+
+- La tienda es SPA: `functions/producto/[slug].js`, `functions/productos/` y `functions/sitemap.xml.js` leen el catálogo público del ERP (memorizado 5 min por instancia) y reescriben el `index.html` con HTMLRewriter: título, descripción, canónica propia, OG con la foto, JSON-LD `Product`/`Offer`/`BreadcrumbList`/`ItemList` y un contenido mínimo en `#root` que React reemplaza. Inexistente: 404 real; línea vieja: 301. Sin catálogo: la SPA tal cual (nunca un 5xx).
+- **El JSON-LD de producto lo pone solo el servidor** (`Producto.jsx` ya no agrega el suyo). `index.html` no tiene canónica fija: la ponen las Functions y `usePagina`.
+- **Bots (decisión de la empresa):** entran Google, Bing, OAI-SearchBot y PerplexityBot (y las vistas previas de links); ningún otro. `public/robots.txt` lo declara y `rechazoDeBot` responde 403 en fichas, categorías y sitemap. Solo nombres exactos de crawlers: una palabra suelta («claude», «fetch») bloquea navegadores reales.
+- Pruebas: `npm run probar` (incluye `scripts/probar-seo.mjs`); la reescritura se prueba con `npx wrangler pages dev dist`.
+
 ## Gotchas de herramientas
 - El navegador integrado (`mcp__Claude_Browser__*`) a veces devuelve screenshots en blanco tras hacer
   scroll; el DOM está bien (verificar con estilos computados / `javascript_tool`). Funciona mejor en
