@@ -145,3 +145,21 @@ test('catalogo: memorizado; si el ERP cae, sirve el ultimo que tuvo', async () =
   assert.equal(c, a)
   assert.equal(await leerCatalogo({ CATALOGO_URL: 'https://otro.test/' }, { fetchFn: caido, ahora: t0 }), null)
 })
+
+test('web vieja: ficha con slug viejo redirige solo con coincidencia unica', async () => {
+  const { productoViejo, paginaProductoVieja, categoriaVieja } = await import('../functions/_seo.js')
+  assert.equal(productoViejo(cat, 'camara-ip-4mp-2')?.slug, 'camara-ip-4mp')
+  assert.equal(paginaProducto(cat, 'camara-ip-4mp-3').redirigir, '/producto/camara-ip-4mp')
+  assert.equal(productoViejo(cat, 'nada-que-ver'), null)
+  assert.equal(paginaProducto(cat, 'nada-que-ver').estado, 404)
+  assert.equal(paginaProductoVieja(cat, 'balun').redirigir, '/producto/balun')
+  assert.equal(paginaProductoVieja(cat, 'mg-01').estado, 404)
+  const dos = prepararCatalogo({ ...CRUDO, products: [
+    { id: 'a', slug: 'splitter-1-a-2-x1', sku: 'X1', name: 'Splitter 1 a 2', category: 'cctv', priceUsd: '1', availability: 'disponible' },
+    { id: 'b', slug: 'splitter-1-a-2-x2', sku: 'X2', name: 'Splitter 1 a 2', category: 'cctv', priceUsd: '1', availability: 'disponible' },
+  ] })
+  assert.equal(productoViejo(dos, 'splitter-1-a-2'), null, 'dos candidatos: no se adivina')
+  assert.equal(categoriaVieja(cat, ['cctv', 'camaras-ip']).redirigir, '/productos/camaras-ip')
+  assert.equal(categoriaVieja(cat, ['accesos', 'lectores']).redirigir, '/productos')
+  assert.equal(categoriaVieja(cat, ['ip']).redirigir, '/productos/camaras-ip')
+})

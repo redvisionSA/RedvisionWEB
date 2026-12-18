@@ -198,9 +198,49 @@ function descripcionFicha(item, moneda) {
 }
 
 /** Ficha de producto: null si no hay catalogo (se sirve la SPA sin tocar). */
+/*
+ * Web anterior (WordPress/WooCommerce): Google todavia tiene sus URLs
+ * (/producto/<slug-viejo>/, /product/<slug>/, /categoria-producto/<a>/<b>/).
+ * Se redirigen con 301 a la ficha o categoria nueva solo si la coincidencia es
+ * unica; una ficha sin equivalente da 404 y una categoria sin equivalente va
+ * al catalogo. Nunca se adivina entre dos productos.
+ */
+export function productoViejo(cat, slugViejo) {
+  const base = slugify(slugViejo)
+  const variantes = [...new Set([base, base.replace(/-\d+$/, '')])].filter(Boolean)
+  for (const v of variantes) {
+    const exacto = cat.porSlug.get(v)
+    if (exacto) return exacto
+    const candidatos = cat.items.filter((it) => it.slug.startsWith(`${v}-`) || slugify(it.nombre) === v)
+    if (candidatos.length === 1) return candidatos[0]
+  }
+  return null
+}
+
+/** /product/<slug>/ de la web vieja: a la ficha nueva o 404. */
+export function paginaProductoVieja(cat, slug) {
+  const item = cat.porSlug.get(slug) || productoViejo(cat, slug)
+  return item ? { redirigir: enlaceProducto(item.slug) } : paginaProducto(cat, slug)
+}
+
+/** /categoria-producto/<a>/<b>/ de la web vieja: a la categoria nueva, o al catalogo. */
+export function categoriaVieja(cat, segmentos) {
+  const s = segmentos.map((x) => slugify(x)).filter(Boolean)
+  const ultimo = s.at(-1)
+  const probables = [s.join('-'), ultimo, LINEAS_VIEJAS[ultimo], LINEAS_VIEJAS[s[0]]].filter(Boolean)
+  const directa = probables.find((c) => cat.conteo.has(c))
+  if (directa) return { redirigir: enlaceCategoria(directa) }
+  const terminadas = ultimo ? [...cat.conteo.keys()].filter((k) => k.endsWith(`-${ultimo}`)) : []
+  return { redirigir: enlaceCategoria(terminadas.length === 1 ? terminadas[0] : null) }
+}
+
 export function paginaProducto(cat, slug) {
   const item = cat.porSlug.get(slug)
-  if (!item) return noEncontrada(enlaceProducto(slug), 'El producto no existe o ya no está publicado.')
+  if (!item) {
+    const viejo = productoViejo(cat, slug)
+    if (viejo) return { redirigir: enlaceProducto(viejo.slug) }
+    return noEncontrada(enlaceProducto(slug), 'El producto no existe o ya no está publicado.')
+  }
   const ruta = enlaceProducto(item.slug)
   const disp = DISPONIBILIDAD[item.disponibilidad]
   const precio = item.precio !== null ? formatoPrecio(item.precio, cat.moneda) : null
@@ -381,18 +421,26 @@ export function aplicar(respuesta, pagina) {
   return new Response(transformada.body, { status: pagina.estado, headers })
 }
 
-/** Handler comun: bot no autorizado -> 403; sin catalogo -> la SPA tal cual. */
+/**
+ * Handler comun: bot no autorizado -> 403; sin catalogo -> la SPA tal cual
+ * (index.html con 200: con public/404.html, context.next() daria 404);
+ * "/ruta/" -> 301 a "/ruta" (una sola URL por pagina).
+ */
 export async function servir(context, armar) {
   const rechazo = rechazoDeBot(context.request)
   if (rechazo) return rechazo
   const cat = await leerCatalogo(context.env)
-  if (!cat) return context.next()
+  if (!cat) return indexHtml(context)
+  const pedido = new URL(context.request.url)
   try {
     const pagina = armar(cat)
-    if (pagina.redirigir) return Response.redirect(new URL(pagina.redirigir, context.request.url).toString(), 301)
+    if (pagina.redirigir) return Response.redirect(new URL(pagina.redirigir, pedido).toString(), 301)
+    if (pagina.estado === 200 && pedido.pathname.length > 1 && pedido.pathname.endsWith('/')) {
+      return Response.redirect(new URL(pedido.pathname.replace(/\/+$/, '') + pedido.search, pedido).toString(), 301)
+    }
     return aplicar(await indexHtml(context), pagina)
   } catch (error) {
     console.error('[seo] No se pudo armar la pagina:', error?.message || error)
-    return context.next()
+    return indexHtml(context)
   }
 }

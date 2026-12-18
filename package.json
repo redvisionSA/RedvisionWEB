@@ -6,7 +6,7 @@
   "description": "Sitio institucional REDVISION - Tecnologia sin limites",
   "scripts": {
     "dev": "vite",
-    "build": "npm run copy-draco && vite build",
+    "build": "npm run copy-draco && vite build && node scripts/pagina-404.mjs REDVISION",
     "preview": "vite preview",
     "probar": "node --test scripts/probar-pedido.mjs scripts/probar-seo.mjs",
     "copy-draco": "node scripts/copy-draco.mjs",
