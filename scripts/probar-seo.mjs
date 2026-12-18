@@ -54,8 +54,9 @@ test('ficha sin precio ni marca: sin oferta, marca generica no se nombra, dispon
   assert.match(p.cuerpo, /Precio: consultar · A pedido/)
 })
 
-test('ficha inexistente: 404 sin canonica y noindex', () => {
-  const p = paginaProducto(cat, 'no-existe')
+test('ficha inexistente: va a la busqueda con sus palabras; slug vacio da 404 noindex', () => {
+  assert.deepEqual(paginaProducto(cat, 'no-existe'), { redirigir: '/productos?q=no%20existe' })
+  const p = paginaProducto(cat, '---')
   assert.equal(p.estado, 404)
   assert.equal(p.canonica, null)
   assert.equal(p.robots, 'noindex, follow')
@@ -70,8 +71,9 @@ test('categoria: cuenta descendientes, lista fichas y subcategorias', () => {
   assert.equal(ld(p).find((n) => n['@type'] === 'ItemList').numberOfItems, 2)
 })
 
-test('categoria: link viejo de linea redirige; inexistente da 404', () => {
-  assert.equal(paginaCategoria(cat, 'accesos').estado, 404)
+test('categoria: link viejo de linea redirige; inexistente va al catalogo', () => {
+  assert.deepEqual(paginaCategoria(cat, 'accesos'), { redirigir: '/productos' })
+  assert.deepEqual(paginaCategoria(cat, 'ip'), { redirigir: '/productos/camaras-ip' })
   const conAccesos = prepararCatalogo({
     ...CRUDO,
     categories: [...CRUDO.categories, { slug: 'control-de-accesos', name: 'Control de accesos', parent: null }],
@@ -146,20 +148,41 @@ test('catalogo: memorizado; si el ERP cae, sirve el ultimo que tuvo', async () =
   assert.equal(await leerCatalogo({ CATALOGO_URL: 'https://otro.test/' }, { fetchFn: caido, ahora: t0 }), null)
 })
 
-test('web vieja: ficha con slug viejo redirige solo con coincidencia unica', async () => {
-  const { productoViejo, paginaProductoVieja, categoriaVieja } = await import('../functions/_seo.js')
+test('web vieja: todo redirige; a una ficha solo si es inequivoca, si no a la busqueda', async () => {
+  const { productoViejo, paginaProductoVieja, categoriaVieja, masParecido } = await import('../functions/_seo.js')
   assert.equal(productoViejo(cat, 'camara-ip-4mp-2')?.slug, 'camara-ip-4mp')
   assert.equal(paginaProducto(cat, 'camara-ip-4mp-3').redirigir, '/producto/camara-ip-4mp')
   assert.equal(productoViejo(cat, 'nada-que-ver'), null)
-  assert.equal(paginaProducto(cat, 'nada-que-ver').estado, 404)
+  assert.deepEqual(paginaProducto(cat, 'nada-que-ver'), { redirigir: '/productos?q=nada%20que%20ver' })
   assert.equal(paginaProductoVieja(cat, 'balun').redirigir, '/producto/balun')
-  assert.equal(paginaProductoVieja(cat, 'mg-01').estado, 404)
+  assert.deepEqual(paginaProductoVieja(cat, 'mg-01'), { redirigir: '/productos?q=mg%2001' })
+  assert.equal(masParecido(cat, 'camara-ip-4-mp-dh-ipc-1')?.slug, 'camara-ip-4mp', 'parecido claro por nombre y modelo')
+  assert.equal(masParecido(cat, 'camara'), null, 'una palabra sola no alcanza')
   const dos = prepararCatalogo({ ...CRUDO, products: [
     { id: 'a', slug: 'splitter-1-a-2-x1', sku: 'X1', name: 'Splitter 1 a 2', category: 'cctv', priceUsd: '1', availability: 'disponible' },
     { id: 'b', slug: 'splitter-1-a-2-x2', sku: 'X2', name: 'Splitter 1 a 2', category: 'cctv', priceUsd: '1', availability: 'disponible' },
   ] })
   assert.equal(productoViejo(dos, 'splitter-1-a-2'), null, 'dos candidatos: no se adivina')
+  assert.equal(paginaProducto(dos, 'splitter-1-a-2').redirigir, '/productos?q=splitter%201%202')
+  assert.equal(paginaProducto(cat, 'pulsador-metalico-3').redirigir, '/productos?q=pulsador%20metalico')
   assert.equal(categoriaVieja(cat, ['cctv', 'camaras-ip']).redirigir, '/productos/camaras-ip')
   assert.equal(categoriaVieja(cat, ['accesos', 'lectores']).redirigir, '/productos')
   assert.equal(categoriaVieja(cat, ['ip']).redirigir, '/productos/camaras-ip')
+})
+
+test('MPN: solo Dahua y Hikvision, con el SKU (codigo de modelo del fabricante)', () => {
+  const p = ld(paginaProducto(cat, 'camara-ip-4mp')).find((n) => n['@type'] === 'Product')
+  assert.equal(p.mpn, 'DH-IPC-1')
+  const g = ld(paginaProducto(cat, 'balun')).find((n) => n['@type'] === 'Product')
+  assert.equal(g.mpn, undefined)
+})
+
+test('tabla vieja: el SKU de la web anterior manda', async () => {
+  const { TABLA_VIEJA } = await import('../functions/_tabla-vieja.js')
+  TABLA_VIEJA['camara-vieja-cualquiera'] = 'dh-ipc-1'
+  try {
+    assert.equal(paginaProducto(cat, 'camara-vieja-cualquiera').redirigir, '/producto/camara-ip-4mp')
+  } finally {
+    delete TABLA_VIEJA['camara-vieja-cualquiera']
+  }
 })

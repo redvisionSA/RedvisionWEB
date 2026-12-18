@@ -25,6 +25,7 @@ import { enlaceCategoria, indiceCategorias, rutaDeCategoria } from '../src/tiend
 import { LINEAS_VIEJAS } from '../src/datos/categorias.js'
 import { esGenerica } from '../src/tienda/marcas.js'
 import { EMPRESA } from '../src/datos/empresa.js'
+import { TABLA_VIEJA } from './_tabla-vieja.js'
 
 export const SITIO = {
   nombre: 'REDVISION',
@@ -111,6 +112,7 @@ export function prepararCatalogo(crudo) {
     indice,
     items,
     porSlug: new Map(items.map((it) => [it.slug, it])),
+    porSku: new Map(items.filter((it) => it.sku).map((it) => [slugify(it.sku), it])),
     conteo,
     actualizado: crudo.updatedAt || null,
   }
@@ -155,6 +157,10 @@ const url = (ruta) => `${SITIO.origen}${ruta}`
 const enlaceProducto = (slug) => `/producto/${encodeURIComponent(slug)}`
 const tituloDe = (titulo) => `${titulo} | ${SITIO.nombre}`
 const nombreCategoria = (cat, slug) => cat.indice.get(slug)?.nombre || slug
+
+/* Dahua y Hikvision: nuestro SKU es el codigo de modelo del fabricante, igual en
+   todos los vendedores (decision 18/12/2026). Google lo usa como MPN si no hay GTIN. */
+const MARCAS_CON_MPN = /^(dahua|hikvision)$/i
 
 const VENDEDOR = { '@type': 'Organization', name: SITIO.nombre, url: `${SITIO.origen}/` }
 
@@ -201,12 +207,56 @@ function descripcionFicha(item, moneda) {
 /*
  * Web anterior (WordPress/WooCommerce): Google todavia tiene sus URLs
  * (/producto/<slug-viejo>/, /product/<slug>/, /categoria-producto/<a>/<b>/).
- * Se redirigen con 301 a la ficha o categoria nueva solo si la coincidencia es
- * unica; una ficha sin equivalente da 404 y una categoria sin equivalente va
- * al catalogo. Nunca se adivina entre dos productos.
+ * Decision de la empresa (18/12/2026): todo lo viejo va a la web nueva con 301.
+ * Una ficha vieja va, en este orden, a:
+ *   1. la ficha cuyo SKU tenia en la web vieja (TABLA_VIEJA, armada con su copia);
+ *   2. la unica ficha nueva que empieza con el mismo nombre;
+ *   3. la ficha mas parecida por palabras y codigos de modelo, solo si gana
+ *      claro y el nombre viejo dice algo (3+ palabras o una medida/modelo):
+ *      nunca se elige entre dos casi iguales;
+ *   4. la busqueda del catalogo con las palabras del nombre viejo.
  */
+const VACIAS = new Set(['de', 'del', 'para', 'con', 'a', 'y', 'el', 'la', 'los', 'las', 'en', 'por', 'tipo', 'c', 'p', 's'])
+const palabras = (texto) => slugify(texto).split('-').filter((t) => t && !VACIAS.has(t))
+const peso = (t) => (/\d/.test(t) ? 2 : 1)
+const suma = (lista) => lista.reduce((n, t) => n + peso(t), 0)
+const palabrasDeFicha = new WeakMap()
+const PARECIDO_MINIMO = 0.85
+const VENTAJA_MINIMA = 0.2
+
+function parecido(viejas, item) {
+  let nuevas = palabrasDeFicha.get(item)
+  if (!nuevas) {
+    nuevas = [...new Set(palabras(`${item.nombre} ${item.sku}`))]
+    palabrasDeFicha.set(item, nuevas)
+  }
+  const enNueva = new Set(nuevas)
+  const comun = suma(viejas.filter((t) => enNueva.has(t)))
+  return 0.75 * (comun / suma(viejas)) + 0.25 * (comun / (suma(nuevas) || 1))
+}
+
+/** La ficha nueva claramente mas parecida a un slug viejo, o null. */
+export function masParecido(cat, slugViejo) {
+  const variantes = [slugViejo, slugViejo.replace(/-\d+$/, '')]
+    .map((v) => [...new Set(palabras(v))])
+    .filter((v) => v.length >= 3 || v.some((t) => /\d/.test(t)))
+  if (!variantes.length) return null
+  let primero = { puntos: 0, item: null }
+  let segundo = 0
+  for (const item of cat.items) {
+    const puntos = Math.max(...variantes.map((v) => parecido(v, item)))
+    if (puntos > primero.puntos) {
+      segundo = primero.puntos
+      primero = { puntos, item }
+    } else if (puntos > segundo) segundo = puntos
+  }
+  return primero.puntos >= PARECIDO_MINIMO && primero.puntos - segundo >= VENTAJA_MINIMA ? primero.item : null
+}
+
 export function productoViejo(cat, slugViejo) {
   const base = slugify(slugViejo)
+  const sku = TABLA_VIEJA[base]
+  if (sku && cat.porSku.get(slugify(sku))) return cat.porSku.get(slugify(sku))
   const variantes = [...new Set([base, base.replace(/-\d+$/, '')])].filter(Boolean)
   for (const v of variantes) {
     const exacto = cat.porSlug.get(v)
@@ -214,13 +264,20 @@ export function productoViejo(cat, slugViejo) {
     const candidatos = cat.items.filter((it) => it.slug.startsWith(`${v}-`) || slugify(it.nombre) === v)
     if (candidatos.length === 1) return candidatos[0]
   }
-  return null
+  return masParecido(cat, base)
+}
+
+/** Ficha vieja sin equivalente: a la busqueda del catalogo con sus palabras. */
+const busquedaDe = (slugViejo) => {
+  // "-2", "-3" al final despues de una palabra = copia de WooCommerce, no una medida
+  const q = palabras(slugify(slugViejo).replace(/([a-z]{3,})-\d$/, '$1')).join(' ')
+  return q ? `/productos?q=${encodeURIComponent(q)}` : '/productos'
 }
 
 /** /product/<slug>/ de la web vieja: a la ficha nueva o 404. */
 export function paginaProductoVieja(cat, slug) {
   const item = cat.porSlug.get(slug) || productoViejo(cat, slug)
-  return item ? { redirigir: enlaceProducto(item.slug) } : paginaProducto(cat, slug)
+  return { redirigir: item ? enlaceProducto(item.slug) : busquedaDe(slug) }
 }
 
 /** /categoria-producto/<a>/<b>/ de la web vieja: a la categoria nueva, o al catalogo. */
@@ -237,9 +294,9 @@ export function categoriaVieja(cat, segmentos) {
 export function paginaProducto(cat, slug) {
   const item = cat.porSlug.get(slug)
   if (!item) {
+    if (!slugify(slug)) return noEncontrada(enlaceProducto(slug), 'El producto no existe o ya no está publicado.')
     const viejo = productoViejo(cat, slug)
-    if (viejo) return { redirigir: enlaceProducto(viejo.slug) }
-    return noEncontrada(enlaceProducto(slug), 'El producto no existe o ya no está publicado.')
+    return { redirigir: viejo ? enlaceProducto(viejo.slug) : busquedaDe(slug) }
   }
   const ruta = enlaceProducto(item.slug)
   const disp = DISPONIBILIDAD[item.disponibilidad]
@@ -255,6 +312,7 @@ export function paginaProducto(cat, slug) {
     description: item.descripcion || descripcion,
     image: item.imagen || undefined,
     brand: item.marca ? { '@type': 'Brand', name: item.marca } : undefined,
+    mpn: item.sku && MARCAS_CON_MPN.test(item.marca || '') ? item.sku : undefined,
     category: item.ruta.length ? item.ruta.map((s) => nombreCategoria(cat, s)).join(' > ') : undefined,
     offers:
       item.precio !== null
@@ -300,7 +358,7 @@ export function paginaCategoria(cat, slug) {
   if (slug && !cat.conteo.has(slug)) {
     const destino = LINEAS_VIEJAS[slug]
     if (destino && cat.conteo.has(destino)) return { redirigir: enlaceCategoria(destino) }
-    return noEncontrada(enlaceCategoria(slug), 'La categoría no existe o no tiene productos publicados.')
+    return categoriaVieja(cat, [slug])
   }
   const ruta = enlaceCategoria(slug)
   const nombre = slug ? nombreCategoria(cat, slug) : 'Productos'
