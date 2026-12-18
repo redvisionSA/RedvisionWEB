@@ -241,8 +241,9 @@ function useEnlace(token, purpose) {
       .then((info) => setEstado({ info }))
       .catch((e) => {
         if (e?.name === 'AbortError') return
-        /* 422 = vencido, usado o de otra tienda; lo demas (red, 429) se puede reintentar */
-        setEstado(e?.status === 422 ? { invalido: true } : { error: e.message })
+        /* 422 = vencido, usado o de otra tienda; 400 = token mal formado (cortado al copiarlo);
+           lo demas (red, 429) se puede reintentar */
+        setEstado(e?.status === 422 || e?.status === 400 ? { invalido: true } : { error: e.message })
       })
     return () => control.abort()
   }, [token, purpose])
@@ -365,7 +366,9 @@ export function Ingresar() {
 
 function Bienvenida({ cuenta }) {
   /* Se llega desde un formulario scrolleado (celular): la bienvenida arranca arriba */
-  useEffect(() => window.scrollTo(0, 0), [])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
   const lista = cuenta?.priceTier ? LISTAS[cuenta.priceTier] || cuenta.priceTier : null
   return (
     <Marco migas={[{ label: 'Cuenta activa' }]} titulo={`Listo, ${saludo(cuenta?.name) || 'ya tiene su cuenta'}`} bajada="Su cuenta quedó activa y ya está adentro de la tienda.">
