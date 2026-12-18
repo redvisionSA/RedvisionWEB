@@ -1,0 +1,31 @@
+# Cloudflare Pages (18/12/2026). Con dist/404.html (scripts/pagina-404.mjs),
+# toda ruta que no sea un archivo, una Function o una regla de aca da 404.
+# Por eso cada pantalla de la SPA sin Function se declara aca con 200.
+# Fichas, categorias y URLs de la web vieja con datos: functions/.
+
+# Web anterior (WordPress/WooCommerce): paginas sin producto
+/registro          /cuenta/registrarse  301
+/registro/         /cuenta/registrarse  301
+/mi-cuenta         /cuenta              301
+/mi-cuenta/*       /cuenta              301
+/tienda            /productos           301
+/tienda/*          /productos           301
+/shop              /productos           301
+/shop/*            /productos           301
+/carrito/          /carrito             301
+/finalizar-compra  /carrito             301
+/finalizar-compra/* /carrito            301
+/checkout          /carrito             301
+/checkout/*        /carrito             301
+/proyectos         /iared               301
+
+# Pantallas de la SPA (React Router, src/App.jsx)
+/carrito           /                    200
+/favoritos         /                    200
+/cuenta            /                    200
+/cuenta/*          /                    200
+/empresa           /                    200
+/iared             /                    200
+/tecnologia        /                    200
+/capacitaciones    /                    200
+/contacto          /                    200

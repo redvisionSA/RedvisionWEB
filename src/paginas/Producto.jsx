@@ -20,46 +20,6 @@ const RESPALDO = [
   { Icono: IconoLocal, texto: 'Retiro en el local, con disponibilidad confirmada' },
 ]
 
-const ESQUEMA_DISPONIBILIDAD = {
-  disponible: 'https://schema.org/InStock',
-  ultimas: 'https://schema.org/LimitedAvailability',
-  a_pedido: 'https://schema.org/PreOrder',
-  sin_stock: 'https://schema.org/OutOfStock',
-}
-
-/* Datos estructurados de producto para buscadores (solo con datos reales del ERP).
-   El precio de la oferta es el final con IVA, en la moneda del catalogo. */
-function useEsquemaProducto(producto, moneda) {
-  useEffect(() => {
-    if (!producto) return undefined
-    const nodo = document.createElement('script')
-    nodo.type = 'application/ld+json'
-    nodo.dataset.rv = 'producto'
-    nodo.text = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: producto.nombre,
-      sku: producto.sku || undefined,
-      description: producto.descripcion || undefined,
-      image: producto.imagen || undefined,
-      brand: producto.marca ? { '@type': 'Brand', name: producto.marca.nombre } : undefined,
-      /* El precio de la lista de un cliente con sesion no se publica como oferta */
-      offers:
-        producto.precio !== null && !producto.canal
-          ? {
-              '@type': 'Offer',
-              priceCurrency: moneda,
-              price: moneda === 'USD' ? producto.precio.toFixed(2) : producto.precio,
-              availability: ESQUEMA_DISPONIBILIDAD[producto.disponibilidad],
-              url: window.location.href,
-            }
-          : undefined,
-    })
-    document.head.appendChild(nodo)
-    return () => nodo.remove()
-  }, [producto, moneda])
-}
-
 /* Ficha tecnica: solo lo que el ERP o el texto del producto dicen */
 function TablaSpecs({ specs }) {
   if (!specs) return null
@@ -137,7 +97,6 @@ export default function Producto() {
       ? `${producto.nombre}${producto.marca ? ` de ${producto.marca.nombre}` : ''}. ${producto.precio !== null && !producto.canal ? `${formatoPrecio(producto.precio, moneda)} con IVA. ` : ''}Envío a todo el país y asesoramiento técnico.`
       : undefined,
   })
-  useEsquemaProducto(producto, moneda)
   /* En dolares: en pesos se cobra al cambio del dia (la referencia la da el ERP) */
   const textoDolar =
     moneda === 'USD' ? ` En pesos, al cambio del día${cotizacion ? ` (hoy U$D 1 = ${formatoPrecio(cotizacion, 'ARS')})` : ''}.` : ''
