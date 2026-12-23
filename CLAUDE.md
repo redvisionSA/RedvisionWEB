@@ -206,16 +206,21 @@ siguientes.
   se compara la consulta compactada contra el código compactado.
 - **Disponibilidad visible (14/11, pedido del usuario; forma nueva el 17/11, Aspecto 6):** lectura OSD con
   glifo y texto (`Disponibilidad` en `piezas.jsx`), nunca solo color: ■ Disponible, ● REC Últimas unidades
-  (parpadea tres veces y queda fijo), □ A pedido (la ficha explica que se encarga y un asesor confirma el
-  plazo), ✕ Sin stock (rojo pleno). **Sin stock**: banda roja de lado a lado sobre la foto, con la foto
-  desenfocada, atenuada y en gris debajo
-  (`ImagenProducto`; en miniaturas de 48 px, `tamano="xs"`, solo la foto atenuada); se puede consultar el
-  ingreso por WhatsApp, no agregar al carrito. A pedido sí se agrega (el pedido se confirma con el asesor).
+  (parpadea tres veces y queda fijo), □ Consultar (un asesor confirma disponibilidad y plazo), ✕ Sin stock.
   En oscuro el rojo de texto pasa a `rv-red-glow` por contraste.
 - **Stock con sesión (14/11):** `CuentaContext` pide `GET me/stock` al ERP para cualquier canal (al entrar y
   al volver a la pestaña si pasó un minuto) y `TiendaContext` lo superpone (`conStockDeSesion`): «3 en
-  stock», «Última en stock», «+10 en stock» (el ERP topea en 10: la cantidad real nunca llega). Sin sesión,
-  los tramos y «Ingrese para ver el stock» (`InvitacionStock`, no en lo que está sin stock).
+  stock», «Última en stock», «+10 en stock» (el ERP topea en 10: la cantidad real nunca llega).
+- **Stock, reglas del usuario (23/12):**
+  - **Sin sesión no se dice nada del stock**: solo «Ingrese para ver stock» (`InvitacionStock`). Se decide en
+    un solo lugar, `ocultarStock` (`catalogo.js`, lo llama `TiendaContext`): `disponibilidad` pasa a «oculta» y con
+    eso no hay rótulo, cinta, avisos, filtro «Solo con stock» ni orden por entrega (un link que los trae se
+    ignora). El tramo del ERP queda en `tramo` solo para no sugerir lo discontinuado (`sePuedeSugerir`).
+  - **Con sesión**: cantidad del ERP («3 en stock», «+10 en stock»); sin unidades y **no** discontinuado
+    (`a_pedido`) = «Consultar», se puede agregar; discontinuado sin unidades (`sin_stock`) = «Sin stock», foto
+    oscurecida con **cinta roja diagonal** (`CapaSinStock`; en miniaturas de 48 px, solo oscurecida), no se agrega.
+  - El HTML para buscadores (`functions/_seo.js`) no escribe el stock; el JSON-LD sí lleva `availability`, porque
+    Google lo pide junto al precio.
 - **Pastilla de marca de tamaño fijo** en las tarjetas (`LogoMarca uniforme`: 96×28, logo contenido).
 - **Marcas** (`src/tienda/marcas.js`, `LogoMarca` en `piezas.jsx`): Dahua, Hikvision, Imou, EZVIZ, TP-Link
   y Tenda con logo oficial (`public/marcas/`, archivos de la empresa, siempre sobre blanco) y color tomado

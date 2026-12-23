@@ -51,7 +51,9 @@ test('ficha sin precio ni marca: sin oferta, marca generica no se nombra, dispon
   const producto = ld(p).find((n) => n['@type'] === 'Product')
   assert.equal(producto.offers, undefined)
   assert.equal(producto.brand, undefined)
-  assert.match(p.cuerpo, /Precio: consultar · A pedido/)
+  assert.match(p.cuerpo, /Precio: consultar<\/p>/)
+  // 23/12: el stock no se escribe en la pagina, se ve al ingresar
+  assert.doesNotMatch(p.cuerpo, /(a pedido|sin stock|disponible|últimas unidades)/i)
 })
 
 test('ficha inexistente: va a la busqueda con sus palabras; slug vacio da 404 noindex', () => {

@@ -30,7 +30,7 @@ const URL_CATALOGO = import.meta.env.VITE_CATALOGO_URL || (import.meta.env.PROD 
 export const DISPONIBILIDAD = {
   disponible: { etiqueta: 'Disponible', tono: 'ok' },
   ultimas: { etiqueta: 'Últimas unidades', tono: 'alerta' },
-  a_pedido: { etiqueta: 'A pedido', tono: 'neutro' },
+  a_pedido: { etiqueta: 'Consultar', tono: 'neutro' },
   sin_stock: { etiqueta: 'Sin stock', tono: 'apagado' },
 }
 
@@ -291,6 +291,24 @@ export function conStockDeSesion(datos, stock) {
     })
   )
 }
+
+/**
+ * Sin sesion no se muestra nada de stock (23/12): el estado pasa a «oculta» en
+ * un solo lugar y con el toda la tienda (rotulo, cinta, avisos, filtro, orden).
+ * `tramo` guarda el del ERP solo para elegir que se sugiere; no se dibuja.
+ */
+export function ocultarStock(datos) {
+  return conProductos(
+    datos,
+    datos.productos.map((p) => ({ ...p, tramo: p.disponibilidad, disponibilidad: 'oculta' }))
+  )
+}
+
+/** Tramo del ERP, este o no a la vista: para elegir sugerencias, nunca para mostrarlo. */
+export const tramoDe = (p) => p.tramo || p.disponibilidad
+
+/** Lo discontinuado sin stock no se sugiere (carruseles, similares, complementos). */
+export const sePuedeSugerir = (p) => Boolean(p) && tramoDe(p) !== 'sin_stock'
 
 export async function cargarCatalogo({ signal } = {}) {
   if (URL_CATALOGO) {

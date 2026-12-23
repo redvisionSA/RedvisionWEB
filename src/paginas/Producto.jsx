@@ -221,7 +221,7 @@ export default function Producto() {
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
               {producto.sku && <span className="rv-muted text-xs">Código {producto.sku}</span>}
               <Disponibilidad producto={producto} grande />
-              <InvitacionStock producto={producto} />
+              <InvitacionStock />
             </div>
 
             <div className="mt-5 border-t rv-hairline pt-5">
@@ -242,7 +242,7 @@ export default function Producto() {
               )}
               {producto.disponibilidad === 'a_pedido' && (
                 <p className="mt-3 text-sm text-black/80 dark:text-white/85">
-                  Sin unidades para entrega inmediata: se encarga al proveedor y un asesor le confirma el plazo antes de cerrar el pedido.
+                  Consulte disponibilidad y plazo: un asesor se los confirma antes de cerrar el pedido.
                 </p>
               )}
               {producto.disponibilidad === 'sin_stock' && (

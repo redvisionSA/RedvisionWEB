@@ -5,7 +5,7 @@ import GlassPanel from '../components/GlassPanel.jsx'
 import { TileFullColor } from '../components/Tecnologia.jsx'
 import { TileResenas } from '../components/Ubicacion.jsx'
 import { useTienda } from '../tienda/TiendaContext.jsx'
-import { sePuedeComprar } from '../tienda/piezas.jsx'
+import { sePuedeSugerir } from '../tienda/catalogo.js'
 import CarruselProductos from '../tienda/CarruselProductos.jsx'
 import CarruselMarcas from '../tienda/CarruselMarcas.jsx'
 import { usePopulares } from '../tienda/popularidad.js'
@@ -68,7 +68,7 @@ function BandaTienda({ compacta = false }) {
       <span className="relative">
         <span className="block font-display text-[11px] font-semibold uppercase tracking-[0.24em] text-white/80">Tienda en línea</span>
         <span className={`mt-1.5 block font-display font-bold leading-tight ${compacta ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl lg:text-4xl'}`}>
-          {compacta ? '¿Listo para comprar?' : 'Todos los productos, con precio y disponibilidad'}
+          {compacta ? '¿Listo para comprar?' : 'Todos los productos, con su precio'}
         </span>
         <span className="mt-1.5 block text-sm text-white/85">
           {total > 0 ? `${total} productos · ` : ''}Catálogo multimarca con equipos y accesorios de las principales marcas
@@ -201,14 +201,14 @@ export default function Inicio({ onRobotListo }) {
      ranking (base sin datos o sin configurar), los destacados con precio. El
      titulo dice la verdad sobre que se esta mostrando. */
   const ranking = useMemo(
-    () => (populares || []).map((id) => porId.get(id)).filter((p) => p && sePuedeComprar(p)),
+    () => (populares || []).map((id) => porId.get(id)).filter((p) => p && sePuedeSugerir(p)),
     [populares, porId]
   )
   const hayRanking = ranking.length >= 4
   const carrusel = useMemo(() => {
     if (hayRanking) return ranking.slice(0, 12)
-    const marcados = productos.filter((p) => p.destacado && sePuedeComprar(p))
-    const base = marcados.length >= 4 ? marcados : productos.filter((p) => sePuedeComprar(p) && p.precio !== null && p.imagen)
+    const marcados = productos.filter((p) => p.destacado && sePuedeSugerir(p))
+    const base = marcados.length >= 4 ? marcados : productos.filter((p) => sePuedeSugerir(p) && p.precio !== null && p.imagen)
     return base.slice(0, 12)
   }, [hayRanking, ranking, productos])
 

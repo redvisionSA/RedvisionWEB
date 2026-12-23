@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTienda } from './TiendaContext.jsx'
 import { COMPLEMENTOS } from './lineas.js'
 import LineaCarrito from './LineaCarrito.jsx'
-import { ImagenProducto, Precio, ResumenIva, sePuedeComprar } from './piezas.jsx'
+import { ImagenProducto, Precio, ResumenIva } from './piezas.jsx'
+import { sePuedeSugerir } from './catalogo.js'
 import { IconoCarrito, IconoCerrar, IconoMas } from './Iconos.jsx'
 
 /**
@@ -41,7 +42,7 @@ export default function CarritoDrawer() {
     const lineasCarrito = [...new Set(lineas.map((l) => l.producto?.linea).filter(Boolean))]
     const objetivo = new Set(lineasCarrito.flatMap((l) => COMPLEMENTOS[l] || []))
     return catalogo.datos.productos
-      .filter((p) => objetivo.has(p.linea) && !enCarrito.has(p.id) && p.precio !== null && sePuedeComprar(p))
+      .filter((p) => objetivo.has(p.linea) && !enCarrito.has(p.id) && p.precio !== null && sePuedeSugerir(p))
       .slice(0, 3)
   }, [lineas, catalogo.datos.productos])
 

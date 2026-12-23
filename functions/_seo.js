@@ -60,11 +60,13 @@ export function rechazoDeBot(request) {
 
 /* ------------------------------------------------------------ catalogo */
 
+/* El stock no se escribe en la pagina (23/12: se ve al ingresar); solo va en el
+   JSON-LD, que Google exige junto al precio, y en el orden de los listados. */
 const DISPONIBILIDAD = {
-  disponible: { texto: 'Disponible', esquema: 'https://schema.org/InStock', peso: 0 },
-  ultimas: { texto: 'Últimas unidades', esquema: 'https://schema.org/LimitedAvailability', peso: 1 },
-  a_pedido: { texto: 'A pedido', esquema: 'https://schema.org/BackOrder', peso: 2 },
-  sin_stock: { texto: 'Sin stock', esquema: 'https://schema.org/OutOfStock', peso: 3 },
+  disponible: { esquema: 'https://schema.org/InStock', peso: 0 },
+  ultimas: { esquema: 'https://schema.org/LimitedAvailability', peso: 1 },
+  a_pedido: { esquema: 'https://schema.org/BackOrder', peso: 2 },
+  sin_stock: { esquema: 'https://schema.org/OutOfStock', peso: 3 },
 }
 
 function aNumero(valor) {
@@ -337,7 +339,7 @@ export function paginaProducto(cat, slug) {
       `<h1>${esc(item.nombre)}</h1>`,
       item.imagen ? `<img src="${esc(item.imagen)}" alt="${esc(item.nombre)}" width="400" height="400" style="max-width:100%;height:auto">` : '',
       `<p>${[item.marca && `Marca: ${esc(item.marca)}`, item.sku && `Código: ${esc(item.sku)}`].filter(Boolean).join(' · ')}</p>`,
-      `<p>${precio ? `Precio: <strong>${esc(precio)}</strong> con IVA` : 'Precio: consultar'}${pesos ? ` (en pesos: <strong>${esc(pesos)}</strong> con IVA, al cambio del día)` : ''} · ${esc(disp.texto)}</p>`,
+      `<p>${precio ? `Precio: <strong>${esc(precio)}</strong> con IVA` : 'Precio: consultar'}${pesos ? ` (en pesos: <strong>${esc(pesos)}</strong> con IVA, al cambio del día)` : ''}</p>`,
       item.descripcion ? `<p>${esc(item.descripcion)}</p>` : '',
       contacto(),
     ].join('')

@@ -1,4 +1,4 @@
-import { sePuedeComprar } from './piezas.jsx'
+import { sePuedeSugerir } from './catalogo.js'
 
 /**
  * similares.js — productos parecidos y compatibles.
@@ -46,7 +46,7 @@ function puntajeSimilar(base, c) {
 export function similares(base, productos, n = 10) {
   if (!base) return []
   return productos
-    .filter((c) => c.id !== base.id && c.linea === base.linea && sePuedeComprar(c))
+    .filter((c) => c.id !== base.id && c.linea === base.linea && sePuedeSugerir(c))
     .map((c) => ({ c, s: puntajeSimilar(base, c) }))
     .filter((x) => x.s !== null && x.s >= 3)
     .sort((x, y) => y.s - x.s)
@@ -87,7 +87,7 @@ function reglas(base) {
 
 export function compatibles(base, productos, lineasComplemento = [], n = 10) {
   if (!base) return []
-  const disponibles = productos.filter((c) => c.id !== base.id && sePuedeComprar(c))
+  const disponibles = productos.filter((c) => c.id !== base.id && sePuedeSugerir(c))
   const r = reglas(base)
   const orden = (a, b) => (PESO_DISP[b.disponibilidad] ?? 0) - (PESO_DISP[a.disponibilidad] ?? 0)
   if (r) {
