@@ -184,7 +184,8 @@ export function alcanceIared(enVivo) {
  * El bloque de IARED tal como lo publica IARED (servicios, equipo y contacto),
  * en un iframe aislado: no puede leer ni cambiar la tienda (otro origen,
  * sandbox sin navegación de la ventana). Avisa su alto por postMessage; se
- * acepta solo de iared.com.ar y de este iframe.
+ * acepta solo de iared.com.ar y de este iframe. Sin barra propia: angostaba el
+ * contenido y dejaba trabado el alto, con la barra a la vista.
  */
 export function BloqueIaredEnVivo() {
   const marco = useRef(null)
@@ -204,6 +205,7 @@ export function BloqueIaredEnVivo() {
       src={URL_BLOQUE}
       title="IARED: qué hace y quiénes llevan los proyectos"
       loading="lazy"
+      scrolling="no"
       sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
       referrerPolicy="strict-origin-when-cross-origin"
       style={{ height: alto }}
