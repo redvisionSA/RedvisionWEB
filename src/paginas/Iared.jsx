@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ALCANCE_IARED, AvisoRespaldo, BloqueIaredEnVivo, BotonIared, IconoLinea, MarcaIared, useFuenteIared } from '../components/Iared.jsx'
+import { ALCANCE_IARED, AvisoRespaldo, BloqueIaredEnVivo, BotonIared, MarcaIared, PolvoIared, ServiciosIared, useFuenteIared } from '../components/Iared.jsx'
 import { useIaredEnVivo } from '../datos/iaredEnVivo.js'
 import IARED from '../datos/iared.js'
 import { Migas } from '../tienda/piezas.jsx'
@@ -11,7 +11,7 @@ import Pagina, { usePagina } from './Pagina.jsx'
  * deriva al interesado. Sin cifras, clientes ni plazos (no hay datos todavia).
  * /proyectos redirige aca (App.jsx).
  *
- * El contenido va en superficies solidas `.iared-zona` (colores, Sora y logo
+ * El contenido va en superficies `.iared-zona` (negro y oro, tipografias y logo
  * del manual de IARED, sin el rojo de REDVISION); la barra, el video y el pie
  * siguen siendo de la tienda.
  */
@@ -52,93 +52,94 @@ export default function Iared() {
       <Migas items={[{ label: 'Inicio', to: '/' }, { label: 'Proyectos' }]} />
 
       <div className="iared-zona flex flex-col gap-4">
-        <section aria-labelledby="titulo-pagina-iared" className="iared-panel iared-panel--banda p-6 sm:p-8 lg:p-10">
-          <MarcaIared grande />
-          <h1 id="titulo-pagina-iared" className="iared-h1 max-w-3xl">
-            Proyectos de seguridad electrónica, con IARED
-          </h1>
-          <p className="iared-suave mt-4 max-w-2xl text-base leading-relaxed">
-            REDVISION comercializa equipamiento. Si lo que usted necesita es un proyecto completo, desde el relevamiento hasta la puesta en marcha,
-            lo derivamos a <strong className="iared-fuerte">IARED</strong>, que se dedica a proyectos e integración con inteligencia aplicada a la
-            red.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <BotonIared />
-            <Link to="/productos" className="iared-cta-sec">
-              Solo necesito equipos
-            </Link>
+        <section aria-labelledby="titulo-pagina-iared" className="iared-fondo iared-linea iared-panel">
+          <div className="iared-portada">
+            <div>
+              <MarcaIared grande />
+              <h1 id="titulo-pagina-iared" className="iared-h1">
+                Proyectos de seguridad electrónica, <span className="iared-oro">con IARED</span>
+              </h1>
+              <p className="iared-bajada">
+                REDVISION comercializa equipamiento. Si lo que usted necesita es un proyecto completo, desde el relevamiento hasta la puesta en
+                marcha, lo derivamos a <strong className="iared-fuerte">IARED</strong>, que se dedica a proyectos e integración con inteligencia
+                aplicada a la red.
+              </p>
+              <div className="iared-acciones">
+                <BotonIared />
+                <Link to="/productos" className="iared-cta-sec">
+                  Solo necesito equipos
+                </Link>
+              </div>
+              <AvisoRespaldo />
+            </div>
+            <PolvoIared />
           </div>
-          <AvisoRespaldo className="mt-4 max-w-2xl" />
         </section>
 
         {enVivo ? (
           <BloqueIaredEnVivo />
         ) : (
-        <section aria-labelledby="titulo-alcance" className="iared-panel p-6 sm:p-8">
-          <p className="iared-etiqueta">Qué resuelve</p>
-          <h2 id="titulo-alcance" className="iared-h2 mt-2">
-            Todo lo que va más allá de adquirir el equipo
-          </h2>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {ALCANCE_IARED.map((a) => (
-              <li key={a.titulo} className="iared-tarjeta flex h-full flex-col gap-3 p-5">
-                <span className="iared-icono">
-                  <IconoLinea d={a.icono} />
-                </span>
-                <h3 className="iared-h3">{a.titulo}</h3>
-                <p className="iared-suave text-sm leading-relaxed">{a.texto}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <section aria-labelledby="titulo-alcance" className="iared-fondo iared-panel">
+            <div className="iared-encabezado">
+              <p className="iared-etiqueta">Qué resuelve</p>
+              <h2 id="titulo-alcance" className="iared-h2">
+                Todo lo que va más allá de adquirir el equipo
+              </h2>
+            </div>
+            <ServiciosIared alcance={ALCANCE_IARED} />
+          </section>
         )}
 
-        <section aria-labelledby="titulo-confianza" className="iared-panel grid gap-6 p-6 sm:p-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="iared-etiqueta">Por qué IARED</p>
-            <h2 id="titulo-confianza" className="iared-h2 mt-2">
-              Un proyecto requiere a alguien dedicado solo a eso
-            </h2>
-            <p className="iared-suave mt-3 text-sm leading-relaxed">
-              Separar la comercialización de los proyectos deja a cada uno en su especialidad. {enVivo ? 'Este botón lo lleva directamente a IARED.' : 'IARED es una marca nueva: cuando habilite sus propios canales, este botón lo llevará directamente a ellos.'}
-            </p>
+        <section aria-labelledby="titulo-confianza" className="iared-marfil iared-panel">
+          <div className="iared-dos">
+            <div>
+              <p className="iared-etiqueta">Por qué IARED</p>
+              <h2 id="titulo-confianza" className="iared-h2">
+                Un proyecto requiere a alguien dedicado solo a eso
+              </h2>
+              <p className="iared-bajada">
+                Separar la comercialización de los proyectos deja a cada uno en su especialidad.
+              </p>
+            </div>
+            <ul className="iared-motivos">
+              {CONFIANZA.map((c) => (
+                <li key={c.titulo}>
+                  <span className="iared-tilde" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12l5 5 9-10" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h3 className="iared-h3">{c.titulo}</h3>
+                    <p className="iared-suave">{c.texto}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="grid gap-3 lg:col-span-7">
-            {CONFIANZA.map((c) => (
-              <li key={c.titulo} className="iared-tarjeta flex items-start gap-3 p-5">
-                <span className="iared-tilde" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
-                    <path d="M5 12l5 5 9-10" />
-                  </svg>
-                </span>
-                <span>
-                  <span className="iared-h3 block">{c.titulo}</span>
-                  <span className="iared-suave mt-1 block text-sm leading-relaxed">{c.texto}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
         </section>
 
-        <section aria-labelledby="titulo-pasos" className="iared-panel p-6 sm:p-8">
-          <p className="iared-etiqueta">Cómo es el contacto</p>
-          <h2 id="titulo-pasos" className="iared-h2 mt-2">
-            Tres pasos
-          </h2>
-          <ol className="mt-5 grid gap-3 sm:grid-cols-3">
+        <section aria-labelledby="titulo-pasos" className="iared-panel iared-negro iared-cinta">
+          <div className="iared-encabezado">
+            <p className="iared-etiqueta">Cómo es el contacto</p>
+            <h2 id="titulo-pasos" className="iared-h2">
+              Tres pasos
+            </h2>
+          </div>
+          <ol className="iared-grilla iared-grilla--3 iared-pasos">
             {PASOS.map((p) => (
-              <li key={p.n} className="iared-tarjeta p-5">
-                <span className="iared-numero" aria-hidden="true">
+              <li key={p.n}>
+                <span className="iared-paso" aria-hidden="true">
                   {p.n}
                 </span>
-                <h3 className="iared-h3 mt-2">{p.titulo}</h3>
-                <p className="iared-suave mt-1.5 text-sm leading-relaxed">{p.texto}</p>
+                <h3 className="iared-h3">{p.titulo}</h3>
+                <p className="iared-suave">{p.texto}</p>
               </li>
             ))}
           </ol>
-          <div className="iared-tarjeta mt-6 flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-            <p className="iared-h3">¿Desea que IARED evalúe su proyecto?</p>
-            <BotonIared className="shrink-0" />
+          <div className="iared-cierre">
+            <p>¿Desea que IARED evalúe su proyecto?</p>
+            <BotonIared />
           </div>
         </section>
       </div>

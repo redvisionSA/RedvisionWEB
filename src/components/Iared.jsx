@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import IARED, { contactoIared } from '../datos/iared.js'
 import { SITIO_IARED, URL_BLOQUE, useIaredEnVivo } from '../datos/iaredEnVivo.js'
+import { iniciarPolvo } from '../iared/polvo.js'
+import '../iared/iared.css'
 
 /**
  * Iared.jsx
@@ -11,11 +13,10 @@ import { SITIO_IARED, URL_BLOQUE, useIaredEnVivo } from '../datos/iaredEnVivo.js
  * integracion, puesta en marcha) los realiza IARED; la tienda solo le da
  * visibilidad. Datos en src/datos/iared.js.
  *
- * Marca invitada con su propio manual (v1.0): verdes, Tinta/Noche, Sora en
- * los titulos y el logo oficial, sobre una superficie solida propia
- * (`.iared-zona`, nunca vidrio detras del logo: el manual pide fondos sin
- * valores medios). Nada del rojo de REDVISION adentro: el manual lo prohibe
- * como color de apoyo de IARED.
+ * Marca invitada con su propio manual (v2.0, diciembre 2026): negro y oro, Sora
+ * e Inter y el logo oficial, en un bloque propio y separado del resto. Es
+ * oscuro en los dos temas de la tienda. Nada del rojo de REDVISION adentro, ni del
+ * verde de la marca anterior. Estilos en src/iared/iared.css.
  */
 
 /* Alcance de IARED: sin cifras, plazos ni clientes.
@@ -43,56 +44,78 @@ export const ALCANCE_IARED = [
   },
 ]
 
-/* Sora (tipografia del manual) solo cuando aparece IARED: el resto de la
-   tienda no la descarga. Mismo proveedor que las fuentes de index.html. */
-const SORA = 'https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap'
+/* Sora e Inter (tipografias del manual) solo cuando aparece IARED: el resto de
+   la tienda no las descarga. Mismo proveedor que las fuentes de index.html. */
+const FUENTES = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@300;600;700&display=swap'
 export function useFuenteIared() {
   useEffect(() => {
     if (document.getElementById('fuente-iared')) return
     const link = document.createElement('link')
     link.id = 'fuente-iared'
     link.rel = 'stylesheet'
-    link.href = SORA
+    link.href = FUENTES
     document.head.appendChild(link)
   }, [])
 }
 
-export function IconoLinea({ d, className = 'h-5 w-5' }) {
+export function IconoLinea({ d }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={d} />
     </svg>
   )
 }
 
-/** Logo oficial: a color en modo claro, negativo en oscuro (manual, «Fondos compatibles»). */
-export function MarcaIared({ grande = false, className = '' }) {
+/** Logo oficial, version principal: oro y blanco, siempre sobre negro o grafito. */
+export function MarcaIared({ grande = false }) {
   const { logo, nombre, eslogan } = IARED
-  if (!logo) {
-    return (
-      <span role="img" aria-label={nombre} className={`iared-marca-texto ${className}`}>
-        {nombre}
-      </span>
-    )
-  }
-  const ancho = grande ? 260 : 210
-  const alto = Math.round((ancho * logo.alto) / logo.ancho)
-  const alt = `${nombre} — ${eslogan}`
+  const ancho = grande ? 310 : 250
   return (
-    <span className={`iared-logo ${grande ? 'iared-logo--grande' : ''} ${className}`}>
-      <img className="dark:hidden" src={logo.claro} alt={alt} width={ancho} height={alto} decoding="async" />
-      <img className="hidden dark:block" src={logo.oscuro} alt={alt} width={ancho} height={alto} decoding="async" />
-    </span>
+    <img
+      className={`iared-logo ${grande ? 'iared-logo--grande' : ''}`}
+      src={logo.src}
+      alt={`${nombre} — ${eslogan}`}
+      width={ancho}
+      height={Math.round((ancho * logo.alto) / logo.ancho)}
+      decoding="async"
+    />
+  )
+}
+
+/** Isotipo «IA» en polvo de oro, como la portada de iared.com.ar. Decorativo. */
+export function PolvoIared() {
+  const lienzo = useRef(null)
+  useEffect(() => iniciarPolvo(lienzo.current), [])
+  return <canvas ref={lienzo} className="iared-polvo" aria-hidden="true" />
+}
+
+/** Lo que resuelve IARED, en cuatro tarjetas numeradas. */
+export function ServiciosIared({ alcance, titulo: Titulo = 'h3' }) {
+  return (
+    <ul className="iared-grilla iared-grilla--4" aria-label="Qué resuelve IARED">
+      {alcance.map((a, i) => (
+        <li key={a.titulo} className="iared-tarjeta">
+          <span className="iared-numero" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span className="iared-icono">
+            <IconoLinea d={a.icono} />
+          </span>
+          <Titulo className="iared-h3">{a.titulo}</Titulo>
+          <p className="iared-suave">{a.texto}</p>
+        </li>
+      ))}
+    </ul>
   )
 }
 
 /** Boton que deriva a IARED (o al respaldo temporal, ver datos/iared.js). */
-export function BotonIared({ className = '', children = 'Solicitar contacto de IARED' }) {
+export function BotonIared({ children = 'Solicitar contacto de IARED' }) {
   const c = contactoIared(useIaredEnVivo())
   return (
-    <a href={c.href} {...(c.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`iared-cta ${className}`}>
+    <a href={c.href} {...(c.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="iared-cta">
       {children}
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 12h14M13 6l6 6-6 6" />
       </svg>
     </a>
@@ -100,11 +123,11 @@ export function BotonIared({ className = '', children = 'Solicitar contacto de I
 }
 
 /** Aviso honesto mientras IARED no tiene canales propios. */
-export function AvisoRespaldo({ className = '' }) {
+export function AvisoRespaldo() {
   const enVivo = useIaredEnVivo()
   if (!contactoIared(enVivo).respaldo) return null
   return (
-    <p className={`iared-nota ${className}`}>
+    <p className="iared-nota">
       Mientras IARED habilita sus propios canales, la consulta ingresa por el WhatsApp de REDVISION y se la derivamos.
     </p>
   )
@@ -115,42 +138,30 @@ export function BloqueIared() {
   const alcance = alcanceIared(useIaredEnVivo())
   useFuenteIared()
   return (
-    <section id="iared" aria-labelledby="titulo-iared" className="iared-zona iared-panel iared-panel--banda scroll-mt-40 p-6 sm:p-8 lg:p-10">
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-        <div className="lg:col-span-6">
+    <section id="iared" aria-labelledby="titulo-iared" className="iared-zona iared-fondo iared-panel iared-linea scroll-mt-40">
+      <div className="iared-portada">
+        <div>
           <MarcaIared />
           <p className="iared-etiqueta">Proyectos e integración</p>
-          <h2 id="titulo-iared" className="iared-h2 mt-2">
-            ¿Necesita un proyecto completo? Lo resuelve IARED.
+          <h2 id="titulo-iared" className="iared-h2">
+            ¿Necesita un proyecto completo? <span className="iared-oro">Lo resuelve IARED.</span>
           </h2>
-          <p className="iared-suave mt-4 max-w-xl text-sm leading-relaxed">
+          <p className="iared-bajada">
             REDVISION se dedica a la comercialización de equipamiento. Los proyectos de seguridad electrónica, desde el relevamiento hasta la
             puesta en marcha, los realiza <strong className="iared-fuerte">IARED</strong>: proyectos e integración con inteligencia aplicada a la
             red.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="iared-acciones">
             <BotonIared />
             <Link to="/iared" className="iared-cta-sec">
               Conocer IARED
             </Link>
           </div>
-          <AvisoRespaldo className="mt-4 max-w-xl" />
+          <AvisoRespaldo />
         </div>
-
-        <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-6" aria-label="Qué resuelve IARED">
-          {alcance.map((a) => (
-            <li key={a.titulo} className="iared-tarjeta flex flex-col gap-3 p-4">
-              <span className="iared-icono">
-                <IconoLinea d={a.icono} />
-              </span>
-              <span>
-                <span className="iared-h3 block">{a.titulo}</span>
-                <span className="iared-suave mt-1 block text-xs leading-relaxed">{a.texto}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <PolvoIared />
       </div>
+      <ServiciosIared alcance={alcance} />
     </section>
   )
 }
@@ -175,7 +186,7 @@ export function alcanceIared(enVivo) {
  * sandbox sin navegación de la ventana). Avisa su alto por postMessage; se
  * acepta solo de iared.com.ar y de este iframe.
  */
-export function BloqueIaredEnVivo({ className = '' }) {
+export function BloqueIaredEnVivo() {
   const marco = useRef(null)
   const [alto, setAlto] = useState(960)
   useEffect(() => {
@@ -196,7 +207,7 @@ export function BloqueIaredEnVivo({ className = '' }) {
       sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
       referrerPolicy="strict-origin-when-cross-origin"
       style={{ height: alto }}
-      className={`block w-full border-0 ${className}`}
+      className="iared-marco"
     />
   )
 }

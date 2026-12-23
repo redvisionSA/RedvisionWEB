@@ -1,0 +1,414 @@
+/* =========================================================================
+ * IARED: marca invitada, manual de marca v2.0 (diciembre 2026).
+ * Este archivo es igual en las dos tiendas; lo carga el componente Iared.jsx.
+ *
+ * - Bloque propio, negro y oro, separado del resto (pag. 18): por eso es
+ *   oscuro tambien en el tema claro de la tienda.
+ * - Proporcion 55 % negro/grafito, 30 % marfil, 15 % oro: el oro es acento.
+ *   El marfil es la franja `.iared-marfil`, solo en tema claro.
+ * - Nunca verde (paleta anterior), ni el rojo o el azul de las tiendas.
+ * - Oro sobre oscuro: texto en Oro claro #E0C373 (11,4:1). Sobre marfil, el
+ *   unico dorado para texto es el Bronce #8C6A2A; en etiquetas chicas va un
+ *   paso mas oscuro para pasar de 4,5:1.
+ * - Titulos en Sora, textos en Inter. Trama «cinta» nunca junto al logo.
+ * ====================================================================== */
+.iared-zona {
+  --ia-negro: #0c0c0e;
+  --ia-grafito: #1a191e;
+  --ia-texto: #ffffff;
+  --ia-suave: #b9b3a7;
+  --ia-acento: #e0c373;
+  --ia-borde: rgba(184, 145, 63, 0.4);
+  --ia-borde-tenue: rgba(244, 241, 234, 0.1);
+  --ia-superficie: rgba(244, 241, 234, 0.03);
+  --ia-oro: linear-gradient(120deg, #b8913f 0%, #e0c373 45%, #f8e49d 72%, #d2ae58 100%);
+  --ia-titulo: 'Sora', 'Segoe UI', Helvetica, Arial, sans-serif;
+  color: var(--ia-texto);
+  font-family: 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+.iared-zona p,
+.iared-zona h1,
+.iared-zona h2,
+.iared-zona h3,
+.iared-zona ul,
+.iared-zona ol {
+  margin: 0;
+  padding: 0;
+}
+.iared-zona ul,
+.iared-zona ol {
+  list-style: none;
+}
+
+/* Superficies ------------------------------------------------------------ */
+.iared-fondo {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgba(184, 145, 63, 0.16), transparent 60%),
+    linear-gradient(180deg, var(--ia-grafito), var(--ia-negro));
+}
+.iared-panel {
+  border: 1px solid var(--ia-borde);
+  border-radius: 20px;
+  padding: clamp(24px, 4vw, 48px);
+}
+/* Linea dorada inferior (pag. 15): una por pantalla */
+.iared-linea::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--ia-oro);
+}
+.iared-negro {
+  background-color: var(--ia-negro);
+}
+.iared-marfil {
+  --ia-texto: #161410;
+  --ia-suave: #5c574e;
+  --ia-acento: #7a5b22;
+  --ia-borde-tenue: rgba(140, 106, 42, 0.28);
+  --ia-superficie: #fbf8ef;
+  color: var(--ia-texto);
+  background: #f4f1ea;
+}
+.dark .iared-marfil,
+[data-theme='dark'] .iared-marfil {
+  --ia-texto: #ffffff;
+  --ia-suave: #b9b3a7;
+  --ia-acento: #e0c373;
+  --ia-borde-tenue: rgba(244, 241, 234, 0.1);
+  --ia-superficie: rgba(244, 241, 234, 0.03);
+  background: var(--ia-grafito);
+}
+/* Trama «cinta»: la A del isotipo, tenue y detras del contenido */
+.iared-cinta {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='104' viewBox='0 0 104 104'%3E%3Cpath d='M38.776 70.776 L54.499 34.926 L70.223 70.776 C63.933 71.405 53.241 68.260 46.952 60.713' fill='none' stroke='%23B8913F' stroke-opacity='.07' stroke-width='4.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Portada: texto e isotipo de polvo de oro ------------------------------- */
+.iared-portada {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+.iared-polvo {
+  display: block;
+  width: 100%;
+  height: 210px;
+}
+@media (min-width: 900px) {
+  .iared-portada {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+  .iared-polvo {
+    height: 360px;
+  }
+}
+/* El SVG oficial ya trae el resguardo de 2X (8 % del ancho): el margen
+   negativo solo alinea el dibujo con el texto. Dibujo: 210 y 260 px. */
+.iared-logo {
+  display: block;
+  width: 250px;
+  height: auto;
+  max-width: none;
+  margin: -20px 0 12px -20px;
+}
+.iared-logo--grande {
+  width: 310px;
+  margin: -25px 0 6px -25px;
+}
+@media (max-width: 380px) {
+  .iared-logo--grande {
+    width: 250px;
+    margin: -20px 0 12px -20px;
+  }
+}
+
+/* Tipografia ------------------------------------------------------------- */
+.iared-zona .iared-etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font: 600 12px/1.4 var(--ia-titulo);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ia-acento);
+}
+.iared-etiqueta::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 1px;
+  background: var(--ia-oro);
+}
+.iared-zona .iared-h1,
+.iared-zona .iared-h2,
+.iared-zona .iared-h3 {
+  font-family: var(--ia-titulo);
+  color: var(--ia-texto);
+  text-wrap: balance;
+}
+.iared-zona .iared-h1 {
+  font-weight: 700;
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.iared-zona .iared-h2 {
+  font-weight: 600;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.iared-zona .iared-h3 {
+  display: block;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.iared-oro {
+  display: block;
+  color: #e0c373;
+  background: var(--ia-oro);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.iared-zona .iared-bajada {
+  margin-top: 18px;
+  max-width: 58ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ia-suave);
+}
+.iared-zona .iared-suave {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--ia-suave);
+}
+.iared-zona .iared-fuerte {
+  font-weight: 600;
+  color: var(--ia-texto);
+}
+.iared-zona .iared-nota {
+  margin-top: 16px;
+  max-width: 58ch;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ia-suave);
+}
+.iared-miga {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 36px;
+  font-size: 0.85rem;
+  color: var(--ia-suave);
+}
+.iared-miga a {
+  color: var(--ia-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Servicios, motivos y pasos --------------------------------------------- */
+.iared-grilla {
+  display: grid;
+  gap: 12px;
+}
+.iared-portada + .iared-grilla {
+  margin-top: clamp(28px, 4vw, 44px);
+}
+.iared-encabezado + .iared-grilla {
+  margin-top: 28px;
+}
+@media (min-width: 600px) {
+  .iared-grilla--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 760px) {
+  .iared-grilla--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .iared-grilla--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.iared-tarjeta {
+  position: relative;
+  padding: 20px;
+  border: 1px solid var(--ia-borde-tenue);
+  border-radius: 14px;
+  background: var(--ia-superficie);
+  transition: border-color 250ms ease;
+}
+.iared-tarjeta:hover {
+  border-color: var(--ia-borde);
+}
+/* Icono de linea negro en pastilla dorada (pag. 15) */
+.iared-icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 13px;
+  color: #0c0c0e;
+  background: var(--ia-oro);
+}
+.iared-icono svg {
+  width: 22px;
+  height: 22px;
+}
+.iared-numero {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font: 300 0.85rem/1 var(--ia-titulo);
+  color: var(--ia-suave);
+}
+.iared-dos {
+  display: grid;
+  gap: 28px;
+}
+@media (min-width: 900px) {
+  .iared-dos {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 56px;
+  }
+}
+.iared-motivos li {
+  display: flex;
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--ia-borde-tenue);
+}
+.iared-motivos li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.iared-tilde {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: #0c0c0e;
+  background: var(--ia-oro);
+}
+.iared-tilde svg {
+  width: 15px;
+  height: 15px;
+}
+.iared-pasos {
+  gap: 28px;
+}
+.iared-pasos li {
+  padding-top: 20px;
+  border-top: 1px solid var(--ia-borde);
+}
+.iared-paso {
+  display: block;
+  margin-bottom: 14px;
+  font: 300 2.6rem/1 var(--ia-titulo);
+  color: var(--ia-texto);
+}
+.iared-cierre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 40px;
+}
+.iared-zona .iared-cierre p {
+  font: 600 clamp(1.15rem, 2vw, 1.5rem)/1.3 var(--ia-titulo);
+}
+
+/* Botones ---------------------------------------------------------------- */
+.iared-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.iared-cta,
+.iared-cta-sec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  font: 600 0.94rem/1.2 var(--ia-titulo);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease,
+    background-position 350ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+.iared-zona .iared-cta {
+  color: #0c0c0e;
+  background: var(--ia-oro);
+  background-size: 160% 100%;
+  box-shadow: 0 8px 30px -14px rgba(224, 195, 115, 0.55);
+}
+.iared-cta svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  transition: transform 250ms ease;
+}
+.iared-cta:hover {
+  background-position: 100% 0;
+  box-shadow: 0 14px 40px -14px rgba(224, 195, 115, 0.7);
+}
+.iared-cta:hover svg {
+  transform: translateX(4px);
+}
+.iared-zona .iared-cta-sec {
+  color: #ffffff;
+  border: 1px solid rgba(244, 241, 234, 0.34);
+}
+.iared-zona .iared-cta-sec:hover {
+  color: #e0c373;
+  border-color: #e0c373;
+}
+.iared-cta:active,
+.iared-cta-sec:active {
+  transform: scale(0.98);
+}
+.iared-zona a:focus-visible {
+  outline: 2px solid #e0c373;
+  outline-offset: 3px;
+}
+
+/* El bloque embebido se declara oscuro: con otro esquema de color, el
+   navegador le pinta un fondo opaco y se ven las esquinas. */
+.iared-marco {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 20px;
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iared-zona *,
+  .iared-zona *::before {
+    transition: none !important;
+  }
+}
