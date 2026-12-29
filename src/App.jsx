@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useMedicion } from './medicion.js'
 import { SiteContext } from './context/SiteContext.jsx'
 import VideoBackground from './components/VideoBackground.jsx'
 import PantallaCarga from './components/PantallaCarga.jsx'
@@ -40,6 +41,7 @@ const Footer = lazy(() => import('./components/Footer.jsx'))
    cambiar filtros (?q=, ?marca=) no mueve el scroll. */
 function AlCambiarDePagina() {
   const { pathname, hash } = useLocation()
+  useMedicion()
   /* Zona tienda: superficies solidas y video atenuado (ver index.css) */
   useEffect(() => {
     const tienda = /^\/(productos|producto|carrito|favoritos|cuenta)(\/|$)/.test(pathname)
