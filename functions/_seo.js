@@ -14,7 +14,7 @@
  * cual (nunca un error ni un precio inventado).
  *
  * Politica de bots (decision de la empresa, 18/12/2026): entran los buscadores
- * (Google, Bing), OAI-SearchBot, PerplexityBot y Claude-SearchBot, y los que arman la vista
+ * (Google, Bing), OAI-SearchBot, PerplexityBot, Claude-SearchBot, Applebot, DuckDuckBot, DuckAssistBot y meta-webindexer, y los que arman la vista
  * previa de un link compartido. Ningun otro bot. La misma lista esta en
  * public/robots.txt; aca se hace cumplir en las paginas con datos.
  *
@@ -41,7 +41,7 @@ export const SITIO = {
 
 /* Permitidos: buscadores, los dos de IA autorizados y las vistas previas de links */
 const BOT_PERMITIDO =
-  /googlebot|google-inspectiontool|storebot-google|adsbot-google|bingbot|oai-searchbot|perplexitybot|claude-searchbot|facebookexternalhit|whatsapp|twitterbot|linkedinbot|telegrambot/i
+  /googlebot|google-inspectiontool|storebot-google|adsbot-google|bingbot|oai-searchbot|perplexitybot|claude-searchbot|applebot|duckduckbot|duckassistbot|meta-webindexer|facebookexternalhit|whatsapp|twitterbot|linkedinbot|telegrambot/i
 /* Lo que se presenta como bot o cliente automatico. Solo nombres exactos de
    crawlers y de herramientas (al principio del UA): una palabra suelta como
    «claude» o «fetch» tambien aparece en navegadores reales (la app de Claude
