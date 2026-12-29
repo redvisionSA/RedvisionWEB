@@ -49,7 +49,7 @@ dice este archivo manda:**
   `onboarding@resend.dev`; para producción hay que verificar el dominio en Resend (cuidado: agregar
   registros DNS de Resend en Cloudflare **no** debe pisar el SPF existente: se fusiona en un solo TXT).
 - `src/datos/empresa.js` es la fuente única de teléfono, WhatsApp, correo, dirección, horarios y redes
-  (`redes.tienda` ya apunta a una tienda MercadoShops existente). El JSON-LD de `index.html` es manual.
+  (`redes.tienda` apunta a `/productos`; Mercado Shops cerró. El teléfono público es el 11 5990-9384: el de gremio no va en la web). El JSON-LD de `index.html` es manual.
 - Contacto: el teléfono se muestra como botón WhatsApp (`wa.me`) y el correo como botón que abre el
   compositor de Gmail con el destinatario cargado.
 

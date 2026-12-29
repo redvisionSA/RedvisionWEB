@@ -15,9 +15,9 @@ export const EMPRESA = {
   lema: 'Tecnología sin límites',
 
   telefono: {
-    display: '+54 9 11 2531-6650',
-    tel: '+5491125316650',
-    whatsapp: 'https://wa.me/5491125316650',
+    display: '+54 9 11 5990-9384',
+    tel: '+5491159909384',
+    whatsapp: 'https://wa.me/5491159909384',
   },
 
   email: 'ventas@redvision.com.ar',
@@ -56,7 +56,7 @@ export const EMPRESA = {
   redes: {
     instagram: 'https://www.instagram.com/redvision.tech/',
     facebook: 'https://www.facebook.com/CCTVRedvision',
-    tienda: 'https://redvision.mercadoshops.com.ar/',
+    tienda: '/productos',
   },
 }
 

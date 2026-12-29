@@ -96,12 +96,14 @@ export default function Footer() {
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              {REDES.map(({ href, label, Icono }) => (
-                <a
+              {REDES.map(({ href, label, Icono }) => {
+                /* La tienda es del propio sitio: navega sin abrir pestaña ni recargar. */
+                const interno = href.startsWith('/')
+                const Enlace = interno ? Link : 'a'
+                return (
+                <Enlace
                   key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...(interno ? { to: href } : { href, target: '_blank', rel: 'noopener noreferrer' })}
                   aria-label={label}
                   title={label}
                   className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-black
@@ -109,8 +111,9 @@ export default function Footer() {
                   style={{ background: 'var(--glass-bg-thin)', border: '1px solid var(--glass-border)' }}
                 >
                   <Icono className="h-5 w-5" />
-                </a>
-              ))}
+                </Enlace>
+              )
+              })}
             </div>
           </div>
 
