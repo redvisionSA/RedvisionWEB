@@ -1,5 +1,5 @@
 # redvision.com.ar — politica de bots (decision de la empresa, 18/12/2026):
-# entran los buscadores, OAI-SearchBot y PerplexityBot. Ningun otro bot.
+# entran los buscadores, OAI-SearchBot, PerplexityBot y Claude-SearchBot. Ningun otro bot.
 # Las paginas con datos (fichas, categorias, sitemap) responden 403 al resto
 # (functions/_seo.js).
 
@@ -10,6 +10,7 @@ User-agent: AdsBot-Google
 User-agent: Bingbot
 User-agent: OAI-SearchBot
 User-agent: PerplexityBot
+User-agent: Claude-SearchBot
 Allow: /
 Disallow: /cuenta
 Disallow: /carrito

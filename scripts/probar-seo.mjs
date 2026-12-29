@@ -98,7 +98,7 @@ test('sitemap: fichas con fecha, categorias e institucionales; sin catalogo, sol
   assert.doesNotMatch(sitemap(null), /\/producto\//)
 })
 
-test('bots: solo buscadores, OAI-SearchBot, PerplexityBot y vistas previas', () => {
+test('bots: solo buscadores, OAI-SearchBot, PerplexityBot, Claude-SearchBot y vistas previas', () => {
   const ua = (s) => rechazoDeBot(new Request('https://x.test/', { headers: { 'user-agent': s } }))
   const permitidos = [
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
@@ -106,6 +106,7 @@ test('bots: solo buscadores, OAI-SearchBot, PerplexityBot y vistas previas', () 
     'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
     'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)',
     'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +https://www.anthropic.com)',
     'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
     'WhatsApp/2.23.20.0',
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.39161.1 Chrome/156.0.8078.129 Safari/537.36 MSIX',
