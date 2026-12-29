@@ -1100,10 +1100,10 @@
   width: auto;
 }
 .hik-embajador__negro { display: none !important; }
-.hik-embajador--negro .hik-embajador__oro,
-html.dark .hik-embajador:not(.hik-embajador--oro) .hik-embajador__oro { display: none !important; }
+.hik-embajador--negro .hik-embajador__plata,
+html.dark .hik-embajador:not(.hik-embajador--plata) .hik-embajador__plata { display: none !important; }
 .hik-embajador--negro .hik-embajador__negro,
-html.dark .hik-embajador:not(.hik-embajador--oro) .hik-embajador__negro { display: block !important; }
+html.dark .hik-embajador:not(.hik-embajador--plata) .hik-embajador__negro { display: block !important; }
 .hik-embajador--compacto { height: 40px; }
 
 /* ------------------------------------------------------------------

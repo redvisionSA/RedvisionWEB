@@ -74,3 +74,11 @@ export function partesPrecio(valor, moneda = 'ARS') {
     centavos: partes.slice(i + 1).map((x) => x.value).join(''),
   }
 }
+
+const MARCAS_CON_CODIGO = /^(dahua|hikvision)$/i
+
+/** Nombre de la ficha con el codigo de modelo del fabricante al final (titulos para buscadores). */
+export function nombreConCodigo(nombre, sku, marca) {
+  if (!sku || !MARCAS_CON_CODIGO.test(marca || '') || slugify(nombre).includes(slugify(sku))) return nombre
+  return `${nombre} ${sku}`
+}

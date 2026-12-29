@@ -9,7 +9,7 @@ import Riel from '../tienda/Riel.jsx'
 import { alternativasConStock, compatibles, similares } from '../tienda/similares.js'
 import { IconoCamion, IconoCarrito, IconoCheck, IconoEscudo, IconoLocal, IconoTecnico, IconoWhatsapp } from '../tienda/Iconos.jsx'
 import { enlaceWhatsapp, mensajeProducto } from '../tienda/whatsapp.js'
-import { formatoPrecio } from '../tienda/formato.js'
+import { formatoPrecio, nombreConCodigo } from '../tienda/formato.js'
 import { etiquetaMp } from '../tienda/specs.js'
 import Pagina, { usePagina } from './Pagina.jsx'
 
@@ -92,7 +92,7 @@ export default function Producto() {
   const [agregado, setAgregado] = useState(false)
 
   usePagina({
-    titulo: producto?.nombre || 'Producto',
+    titulo: producto ? nombreConCodigo(producto.nombre, producto.sku, producto.marca?.nombre) : 'Producto',
     descripcion: producto
       ? `${producto.nombre}${producto.marca ? ` de ${producto.marca.nombre}` : ''}. ${producto.precio !== null && !producto.canal ? `${formatoPrecio(producto.precio, moneda)} con IVA. ` : ''}Envío a todo el país y asesoramiento técnico.`
       : undefined,

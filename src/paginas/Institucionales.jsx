@@ -77,6 +77,29 @@ export function Empresa() {
   )
 }
 
+export function Contacto() {
+  usePagina({
+    titulo: 'Contacto',
+    descripcion: 'Contacto de REDVISION: WhatsApp 11 5990-9384, ventas@redvision.com.ar y local en Virrey Cevallos 784, Monserrat, CABA. Lunes a viernes de 9 a 18 y sábados de 9 a 13.',
+  })
+  return (
+    <Pagina>
+      <Encabezado
+        miga="Contacto"
+        eyebrow="Contacto"
+        titulo="Contacto"
+        texto="Escríbanos por WhatsApp o por correo, o visítenos en el local: lunes a viernes de 9 a 18 y sábados de 9 a 13."
+      />
+      <div className={rejilla}>
+        <div className="md:col-span-6 lg:col-span-12">
+          <TileMapa />
+        </div>
+      </div>
+      <PuenteTienda />
+    </Pagina>
+  )
+}
+
 export function TecnologiaPagina() {
   usePagina({
     titulo: 'Tecnología',

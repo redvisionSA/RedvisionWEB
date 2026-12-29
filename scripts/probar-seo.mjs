@@ -31,7 +31,7 @@ const ld = (pagina) => pagina.esquema['@graph']
 test('ficha: titulo, canonica propia, oferta en la moneda del catalogo y texto escapado', () => {
   const p = paginaProducto(cat, 'camara-ip-4mp')
   assert.equal(p.estado, 200)
-  assert.equal(p.titulo, 'Cámara IP 4 MP <b> | REDVISION')
+  assert.equal(p.titulo, 'Cámara IP 4 MP <b> DH-IPC-1 | REDVISION')
   assert.equal(p.canonica, `${SITIO.origen}/producto/camara-ip-4mp`)
   assert.equal(p.imagen, 'https://img.test/1.jpg')
   const producto = ld(p).find((n) => n['@type'] === 'Product')

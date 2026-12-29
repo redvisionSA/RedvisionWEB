@@ -11,6 +11,7 @@ import CarruselMarcas from '../tienda/CarruselMarcas.jsx'
 import { usePopulares } from '../tienda/popularidad.js'
 import { IconoCamion, IconoEscudo, IconoFlecha, IconoLocal, IconoTecnico, IconoWhatsapp } from '../tienda/Iconos.jsx'
 import EMPRESA from '../datos/empresa.js'
+import { PREGUNTAS } from '../datos/preguntas.js'
 import { enlaceConsulta } from '../tienda/whatsapp.js'
 import { usePagina } from './Pagina.jsx'
 import { BloqueIared } from '../components/Iared.jsx'
@@ -165,6 +166,27 @@ function Institucional() {
   )
 }
 
+function Preguntas() {
+  return (
+    <section id="preguntas-frecuentes" aria-labelledby="titulo-preguntas">
+      <div className="mb-4 px-1">
+        <p className="rv-eyebrow mb-1.5">Preguntas frecuentes</p>
+        <h2 id="titulo-preguntas" className="text-onglass font-display text-xl font-bold sm:text-2xl">
+          Lo que más nos consultan
+        </h2>
+      </div>
+      <div className="rv-solido divide-y divide-black/10 px-5 dark:divide-white/10">
+        {PREGUNTAS.map(({ p, r }) => (
+          <details key={p} className="py-1">
+            <summary className="flex min-h-[44px] cursor-pointer items-center font-display text-sm font-semibold">{p}</summary>
+            <p className="rv-muted pb-3 text-sm leading-relaxed">{r}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function SinCatalogo() {
   const { catalogo, reintentar } = useTienda()
   if (catalogo.estado !== 'error' && catalogo.estado !== 'sin-fuente') return null
@@ -239,6 +261,7 @@ export default function Inicio({ onRobotListo }) {
 
         <BloqueIared />
         <Institucional />
+        <Preguntas />
         <TileResenas />
         <BandaTienda compacta />
       </div>

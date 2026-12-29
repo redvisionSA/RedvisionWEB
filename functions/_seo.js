@@ -20,11 +20,12 @@
  *
  * El archivo empieza con "_" para que Pages no lo publique como ruta.
  */
-import { formatoPrecio, slugify } from '../src/tienda/formato.js'
+import { formatoPrecio, nombreConCodigo, slugify } from '../src/tienda/formato.js'
 import { enlaceCategoria, indiceCategorias, rutaDeCategoria } from '../src/tienda/categorias.js'
 import { LINEAS_VIEJAS } from '../src/datos/categorias.js'
 import { esGenerica } from '../src/tienda/marcas.js'
 import { EMPRESA } from '../src/datos/empresa.js'
+import { PREGUNTAS } from '../src/datos/preguntas.js'
 import { TABLA_VIEJA } from './_tabla-vieja.js'
 
 export const SITIO = {
@@ -33,7 +34,7 @@ export const SITIO = {
   /* El mismo endpoint publico que la tienda y api/pedido.js */
   catalogoPorDefecto: 'https://api-erp.redvision.com.ar/storefront/catalog',
   /* Paginas institucionales que van al sitemap */
-  institucionales: ['/empresa', '/tecnologia', '/capacitaciones', '/iared'],
+  institucionales: ['/empresa', '/contacto', '/tecnologia', '/capacitaciones', '/iared'],
 }
 
 /* ---------------------------------------------------------------- bots */
@@ -346,7 +347,7 @@ export function paginaProducto(cat, slug) {
   )
   return {
     estado: 200,
-    titulo: tituloDe(item.nombre),
+    titulo: tituloDe(nombreConCodigo(item.nombre, item.sku, item.marca)),
     descripcion,
     canonica: url(ruta),
     imagen: item.imagen,
@@ -483,6 +484,38 @@ export function aplicar(respuesta, pagina) {
   headers.set('Content-Type', 'text/html; charset=utf-8')
   headers.set('Cache-Control', 'public, max-age=300')
   return new Response(transformada.body, { status: pagina.estado, headers })
+}
+
+/* ------------------------------------------------- paginas sin catalogo */
+
+/** Inicio e institucionales: titulo propio y texto en el HTML, sin ejecutar JavaScript. */
+export function paginaFija({ ruta, titulo, descripcion, h1, parrafos, preguntas = [], enlaces = [] }) {
+  const cuerpo = envolver(
+    [
+      `<h1>${esc(h1)}</h1>`,
+      ...parrafos.map((t) => `<p>${esc(t)}</p>`),
+      preguntas.length
+        ? `<h2>Preguntas frecuentes</h2>${preguntas.map(({ p, r }) => `<h3>${esc(p)}</h3><p>${esc(r)}</p>`).join('')}`
+        : '',
+      enlaces.length ? `<ul>${enlaces.map(([href, texto]) => `<li><a href="${esc(href)}">${esc(texto)}</a></li>`).join('')}</ul>` : '',
+      contacto(),
+    ].join('')
+  )
+  const esquema = preguntas.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: preguntas.map(({ p, r }) => ({ '@type': 'Question', name: p, acceptedAnswer: { '@type': 'Answer', text: r } })),
+      }
+    : null
+  return { estado: 200, titulo, descripcion, canonica: url(ruta), tipoOg: 'website', esquema, cuerpo, ruta }
+}
+
+/** Sin revalidar quedaria un index.html viejo apuntando a archivos que ya no existen. */
+export async function servirFija(context, pagina) {
+  const respuesta = aplicar(await indexHtml(context), pagina)
+  respuesta.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
+  return respuesta
 }
 
 /**

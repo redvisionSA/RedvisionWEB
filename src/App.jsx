@@ -23,6 +23,7 @@ const Carrito = lazy(() => import('./paginas/Carrito.jsx'))
 const Favoritos = lazy(() => import('./paginas/Favoritos.jsx'))
 const institucional = (nombre) => lazy(() => import('./paginas/Institucionales.jsx').then((m) => ({ default: m[nombre] })))
 const Empresa = institucional('Empresa')
+const Contacto = institucional('Contacto')
 const TecnologiaPagina = institucional('TecnologiaPagina')
 const Capacitaciones = institucional('Capacitaciones')
 const NoEncontrada = institucional('NoEncontrada')
@@ -209,7 +210,7 @@ export default function App() {
                 <Route path="/proyectos" element={<Navigate to="/iared" replace />} />
                 <Route path="/tecnologia" element={<TecnologiaPagina />} />
                 <Route path="/capacitaciones" element={<Capacitaciones />} />
-                <Route path="/contacto" element={<Navigate to="/empresa#ubicacion" replace />} />
+                <Route path="/contacto" element={<Contacto />} />
                 <Route path="*" element={<NoEncontrada />} />
               </Routes>
             </Suspense>

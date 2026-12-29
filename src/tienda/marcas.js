@@ -42,7 +42,7 @@ export const MARCAS_DISPOSITIVOS = [
     proporcion: 158.7 / 21.17,
     oficial: false,
     /* Hik Tech Ambassador (28/11): REDVISION es una de las cuatro empresas de Argentina con
-       esta distinción de Hikvision. Lleva el sello dorado donde se habla de la marca. */
+       esta distinción de Hikvision. Lleva el sello plateado donde se habla de la marca. */
     embajador: true,
     patron: /hikvision|hik ?connect|hilook/,
     texto: 'Videovigilancia, grabación y control de accesos. REDVISION es Hik Tech Ambassador oficial.',

@@ -71,7 +71,7 @@ const CloseIcon = (p) => (
 
 /* ============================================================== PreHeader */
 /**
- * Sello de la barra: «HIK Tech Ambassador» de Hikvision, en dorado
+ * Sello de la barra: «HIK Tech Ambassador» de Hikvision, en plateado
  * (SelloAmbassador). Reemplaza desde el 28/11 al de «Distribuidor oficial
  * Dahua»: REDVISION sigue vendiendo Dahua, pero ya no destaca un vínculo con
  * esa marca. Se conserva el nombre PreHeader para no tocar a quien lo usa.

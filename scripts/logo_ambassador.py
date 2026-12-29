@@ -1,6 +1,6 @@
 """
 Genera el sello «HIK Tech Ambassador» como logo vectorial puro (todo en trazos, sin texto),
-en dos versiones: oro (placa dorada, letras negras) y negro (placa negra, letras doradas).
+en plateado (el de REDVISION; el dorado es de Control Red), dos versiones: plata (placa plateada, letras negras) y plata-negro (placa negra, letras plateadas).
 
 Uso: python logo_ambassador.py <carpeta_fuentes> <hikvision.svg> <carpeta_salida>
 """
@@ -122,20 +122,20 @@ RX = 22
 
 
 def logo(version):
-    oro = version == 'oro'
+    claro = version == 'plata'
     defs = f'''<defs>
 <linearGradient id="placa" x1="0" y1="0" x2="1" y2="1">{
-    '<stop offset="0" stop-color="#b98f3c"/><stop offset=".38" stop-color="#f1d98c"/><stop offset=".58" stop-color="#d6b464"/><stop offset=".78" stop-color="#f5e3a4"/><stop offset="1" stop-color="#c09748"/>'
-    if oro else
+    '<stop offset="0" stop-color="#a4a8b0"/><stop offset=".38" stop-color="#e3e5e9"/><stop offset=".58" stop-color="#bfc3ca"/><stop offset=".78" stop-color="#eceef1"/><stop offset="1" stop-color="#abafb7"/>'
+    if claro else
     '<stop offset="0" stop-color="#1c1c20"/><stop offset="1" stop-color="#0a0a0c"/>'}</linearGradient>
-<linearGradient id="dorado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7a1"/><stop offset=".45" stop-color="#e0bd5e"/><stop offset=".6" stop-color="#c39a3d"/><stop offset="1" stop-color="#efd283"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".45" stop-color="#cfd2d8"/><stop offset=".6" stop-color="#a9adb6"/><stop offset="1" stop-color="#e2e4e8"/></linearGradient>
 <linearGradient id="plata" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6e6ea"/><stop offset="1" stop-color="#cbcbd1"/></linearGradient>
 </defs>'''
     tinta = '#17150f'
-    c_pastilla = 'url(#plata)' if oro else 'url(#dorado)'
-    c_tech = tinta if oro else 'url(#plata)'
-    c_amb = tinta if oro else 'url(#dorado)'
-    borde = 'rgba(110,80,20,.6)' if oro else 'rgba(214,178,74,.65)'
+    c_pastilla = 'url(#plata)' if claro else 'url(#metal)'
+    c_tech = tinta if claro else 'url(#plata)'
+    c_amb = tinta if claro else 'url(#metal)'
+    borde = 'rgba(72,76,86,.6)' if claro else 'rgba(205,209,217,.65)'
     partes = [
         f'<rect x="{X0 + 1:.2f}" y="{Y0 + 1:.2f}" width="{W - 2:.2f}" height="{H - 2:.2f}" rx="{RX}" fill="url(#placa)" stroke="{borde}" stroke-width="2"/>',
         f'<rect x="{sangria:.2f}" y="4" width="78" height="32" rx="16" fill="{c_pastilla}"/>',
@@ -152,6 +152,6 @@ def logo(version):
             f'<title>{titulo}</title>{defs}' + ''.join(partes) + '</svg>\n')
 
 
-for v in ('oro', 'negro'):
+for v in ('plata', 'plata-negro'):
     open(f'{SALIDA}/hik-tech-ambassador-{v}.svg', 'w', encoding='utf-8').write(logo(v))
 print(f'ancho {W:.1f} x alto {H}; anillo {cy - R_EXT:.3f}..{cy + R_EXT:.3f}; s/o tinta {BASE_AMB - oa:.3f}..{BASE_AMB + ob:.3f}; palo {BASE_AMB - alto_x:.3f}..{BASE_AMB}')
