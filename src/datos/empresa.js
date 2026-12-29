@@ -13,7 +13,7 @@
 export const EMPRESA = {
   nombre: 'REDVISION',
   /* Identificador de Google Analytics 4 (G-…). Vacío = no se carga nada de Google. */
-  analytics: '',
+  analytics: 'G-NDVKPZ4VFJ',
   lema: 'Tecnología sin límites',
 
   telefono: {
