@@ -12,23 +12,37 @@ export function mensajeProducto(producto) {
   return `Hola, quisiera consultar por: ${producto.nombre}${producto.sku ? ` (código ${producto.sku})` : ''}. ${url}`.trim()
 }
 
-/** Pedido como texto: sirve de respaldo si el envio por correo falla. */
+/* Con el SKU Ventas identifica el producto: va primero y rotulado. Un combo no
+   tiene SKU propio: van los de lo que trae. */
+function codigoDe(producto) {
+  if (producto.sku) return `SKU ${producto.sku}`
+  const partes = (producto.combo?.componentes || []).map((c) => `${c.cantidad} x SKU ${c.sku || c.nombre}`)
+  return partes.length ? `COMBO (${partes.join(' + ')})` : 'SIN SKU'
+}
+
+/** Pedido como texto: es lo que llega a Ventas por WhatsApp. */
 export function mensajePedido({ numero, lineas, cliente, lista, moneda = 'ARS' }) {
-  const filas = lineas
-    .filter((l) => l.producto)
-    .map((l) => {
-      /* El mismo precio que se ve: sin IVA «+ IVA»; sin el dato del ERP, el final con IVA incluido */
-      const precio =
-        l.subtotal === null
-          ? ' — precio a confirmar'
-          : l.subtotalSinIva !== null && l.subtotalSinIva !== undefined
-            ? ` — ${formatoPrecio(l.subtotalSinIva, moneda)} + IVA`
-            : ` — ${formatoPrecio(l.subtotal, moneda)} IVA incluido`
-      return `• ${l.cantidad} x ${l.producto.nombre}${l.producto.sku ? ` [${l.producto.sku}]` : ''}${precio}`
-    })
+  const conProducto = lineas.filter((l) => l.producto)
+  const filas = conProducto.map((l) => {
+    const p = l.producto
+    /* Como en la tienda: sin IVA «+ IVA»; si el ERP no mandó el sin IVA, el final con IVA */
+    const sinIva = l.subtotalSinIva != null
+    const iva = sinIva ? '+ IVA' : 'IVA incluido'
+    const precio =
+      l.subtotal === null
+        ? 'Precio a confirmar'
+        : `Unitario ${formatoPrecio(sinIva ? p.precioSinIva : p.precio, moneda)} ${iva} · Subtotal ${formatoPrecio(sinIva ? l.subtotalSinIva : l.subtotal, moneda)} ${iva}`
+    return `• ${l.cantidad} x ${codigoDe(p)} — ${p.nombre}\n   ${precio}`
+  })
+  /* Total con IVA (lo que se paga), solo si todas las líneas tienen precio */
+  const total =
+    conProducto.length && conProducto.every((l) => l.subtotal !== null)
+      ? conProducto.reduce((s, l) => s + Math.round(l.subtotal * 100), 0) / 100
+      : null
   return [
     `Hola, quiero confirmar el pedido${numero ? ` ${numero}` : ''} hecho en redvision.com.ar:`,
     ...filas,
+    total !== null ? `Total con IVA: ${formatoPrecio(total, moneda)}` : null,
     lista ? `Precios de mi lista ${lista} (cuenta de la tienda).` : null,
     cliente?.nombre ? `Nombre: ${cliente.nombre}` : null,
     cliente?.entrega ? `Entrega: ${cliente.entrega}` : null,
